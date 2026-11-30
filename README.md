@@ -19,10 +19,7 @@
   | 🧠 SQL Agent (8) | Database Interaction | Agent answers questions about SQL databases |
   | 🧠 Reflection Agent (9) | Workflow Orchestration | Agent critiques and revises its own outputs |
   | 🧠 Reflexion Agent (10) | Workflow Orchestration | Agent reflects on actions for iterative improvement |
-  | 🧠 Adaptive RAG | Information Retrieval | Dynamic retrieval adjusting based on query complexity |
-  | 🤖 Agentic RAG | Intelligent Agents | Agent determines best retrieval strategy before generating response |
-  | 🧠 Corrective RAG (CRAG) | Information Retrieval | Evaluates and refines retrieved documents before generation |
-  | 🧠 Self-RAG | Information Retrieval | System reflects on responses and retrieves additional info if needed |
-  | 🧠 Adaptive RAG (Local) | Information Retrieval | Adaptive RAG with local models for offline use |
-  | 🧠 Self-RAG (Local) | Information Retrieval | Self-RAG using local models and data sources |
-
+  | 🧠 Adaptive RAG (11) | Information Retrieval | Dynamic retrieval adjusting based on query complexity |
+  | 🤖 Agentic RAG (12) | Intelligent Agents | Agent determines best retrieval strategy before generating response |
+  | 🧠 Corrective RAG (CRAG) (13) | Information Retrieval | Evaluates and refines retrieved documents before generation |
+  | 🧠 Self-RAG (14) | Information Retrieval | System reflects on responses and retrieves additional info if needed |
