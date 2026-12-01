@@ -19,8 +19,8 @@
   * Adaptive RAG and Self-RAG can retry generation or retrieval without an explicit retry limit. Add a maximum-attempt policy before using these loops in production.
   * The CRAG example types documents as List[str] while passing LangChain Document objects. Its generation path also passes the document list directly as context; formatting document text explicitly would be clearer and more predictable.
 
-* In short: 
-  * choose Agentic RAG when retrieval should be optional,
+* In short: choose
+  * Agentic RAG when retrieval should be optional,
   * Adaptive RAG when you need source routing,
   * CRAG when web search should correct local retrieval, and
   * Self-RAG when answer verification is the main focus.
