@@ -238,8 +238,8 @@
   * From the Traces page, we can also see at a high level when each tool or prompt call is made and how much time it takes.
 
 * This excellent tracing is included when using the OpenAI API.
-* If you want to use a different API, you can still use the Traces page, but you need to register for the API and use a key.
-* This is an advanced scenario we won’t go into in this book.
+  * If you want to use a different API, you can still use the Traces page, but you need to register for the API and use a key.
+  * This is an advanced scenario we won’t go into in this book.
 
 * As we saw in this chapter, agents can be easy to set up and run quickly.
   * But they can also get complicated quickly.
