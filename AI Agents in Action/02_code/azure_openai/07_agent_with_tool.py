@@ -102,3 +102,10 @@ def get_research_sources() -> list[ResearchSource]:
 '''
 tasks=[{'step': 1, 'research_source': {'name': 'Wikipedia'}, 'description': 'Read the Wikipedia article on AI agents to understand definitions, basic concepts, and historical context.'}, {'step': 2, 'research_source': {'name': 'Google'}, 'description': 'Search recent articles and resources on Google to learn about the latest developments and applications of AI agents.'}, {'step': 3, 'research_source': {'name': 'YouTube'}, 'description': 'Watch YouTube videos explaining how AI agents work, focusing on visual demonstrations and real-world examples.'}, {'step': 4, 'research_source': {'name': 'Wikipedia'}, 'description': "Explore related topics on Wikipedia, such as 'multi-agent systems' and 'intelligent agents,' for a broader understanding."}, {'step': 5, 'research_source': {'name': 'Google'}, 'description': 'Look for academic papers or technical blogs through Google search to delve into the technical architecture and challenges of AI agents.'}]
 '''
+
+# 08_agent_with_tools_tracing.py
+with trace("Deep Research Workflow (Tools)"):
+    result = Runner.run_sync(
+        agent, 
+        input=input,
+        )
