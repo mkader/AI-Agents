@@ -135,7 +135,7 @@
   * You can check what your agents have been doing by visiting the OpenAI API website.
   * Figure 2.6 shows a screenshot of the traces interface for the Research Planning agent we saw earlier.
 
-  <img width="894506" height="350" alt="image" src="https://github.com/user-attachments/assets/3ae864ba-c4b5-4013-8ab4-01a5505f029a" />
+  <img width="450" height="350" alt="image" src="https://github.com/user-attachments/assets/3ae864ba-c4b5-4013-8ab4-01a5505f029a" />
 
 * The OpenAI Traces dashboard is convenient because it works out of the box, but it is one option among several.
   * Open-source tools like LangSmith, Langfuse, Arize Phoenix, and Weights and Biases Weave provide framework-agnostic tracing that works across OpenAI, Anthropic, local models, and custom agent stacks.
@@ -163,8 +163,90 @@
   [06_agent_with_tracing.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/02_code/azure_openai/06_agent_with_tracing.py)
 
 ### Enhancing agents through tool integration
-¡	Granting agents tools, local functions now and MCP-hosted services later, provides true agency; limit the tool list to reduce token overhead and failure risk.
-¡	Tool chaining lets an agent sequence multiple tool calls autonomously; trace
-data reveals the decision path and highlights performance bottlenecks.
-¡	Combining prompt engineering, model tuning, typed schemas, tracing, and
-curated tool sets yields production-ready agents that can confidently plan, reason, and execute deep research tasks.
+* Agents work best when they have agency, that is, the ability to make and execute decisions.
+  * If we apply this rule to our current agent, the research planner, we can see it isn’t an agent.
+  * The only thing we have developed thus far is a prompt step.
+  * Building an AI workflow with prompt steps is viable and is called prompt chaining.
+
+#### Providing agents with tools
+* Tools are the capabilities available to an agent.
+  * Actions are what the agent does with them.
+  * A tool may be a code function that the agent can call, an external service exposed via a protocol such as MCP (Model Context Protocol), or a handoff to another agent.
+  * We may build tools internally or consume external ones.
+   
+* Figure 2.8 shows patterns an agent may use to consume tools. In this chapter, we focus on internal use within the same code base.
+
+ <img width="500" height="450" alt="image" src="https://github.com/user-attachments/assets/2a9cefc6-a28c-453e-81c1-84f1d78e9e44" />
+
+* Listing 2.11 shows how we would extend our simple research planning agent with a get_research_sources tool.
+  
+  <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/0905cfa2-6403-4e82-8d5a-38b210383f2a" />
+
+* While you could provide a single agent with dozens of tools, tool count affects how well the agent picks the right one.
+* Modern frontier models handle more tools than earlier models did, and the practical ceiling depends on how distinct the tools are from each other, how clearly they are described, and how capable the model is.
+* Several of these are worth knowing, as shown in the following list:
+ 1. Tools are overhead.
+    * The JSON description of every tool you register with an agent gets sent on every LLM call, and as we saw with JSON tokenization in section 2.1.2, that structure is not free.
+    * Each tool description adds input tokens, and those tokens are paid on every call regardless of whether the tool is used.
+    * For agents who make many calls per task, the cost adds up.
+ 2. Tools add complexity.
+    * Each tool you register with an agent adds instructions to the prompt describing how to use the tool.
+    * More instructions and longer prompts increase variability and the potential for failures in the system.
+ 3. Tools can fail.
+    * Each tool adds another potential point of failure and another surface area where the agent may need to recover.
+    * Robust agentic workflows minimize points of failure and plan for the failures that do happen.
+    * The common patterns are retries with backoff for transient failures (network timeouts, rate limits), structured error returns the agent can read and respond to (rather than  raw exceptions that crash the loop), fallback tools or alternate paths when a primary tool is unavailable, and timeouts so a hanging tool does not stall the agent indefinitely.
+ 4. Tools are decisions.
+    * When an agent uses a tool, it makes a decision, which can be both powerful and problematic.
+    * Allowing an agent to decide to search for something is okay, but giving it a tool that can delete files may not be wise.
+    * Be cognizant of the decisions you empower your agents to make, and be comfortable with Registers the tool with the agent the results if they make the wrong one.
+    * If you allow an agent to delete files, expect it to delete all the files it has access to.
+
+ * Tools are potent additions to agents, but they provide many opportunities for misuse and points of failure.
+   * Therefore, limiting an agent’s tool use to only what it needs is essential.
+   * Fortunately, OpenAI provides, through tracing, a helpful way to identify problems with tool use.
+
+ [07_agent_with_tool.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/02_code/azure_openai/07_agent_with_tool.py)
+
+#### Tracing agentic tool use
+* Agent tool use can become complex quickly, and the OpenAI Traces page can be invaluable for debugging issues, improving performance, and optimizing workflows.
+* Listing 2.12 shows an updated code example with our Planning Agent now using multiple tools. The agent now has two functions, and one depends on calling the previous one.
+
+ <img width="250" height="400" alt="image" src="https://github.com/user-attachments/assets/3839c447-42b8-4735-9cb6-2d5c542ea855" />
+ <img width="250" height="300" alt="image" src="https://github.com/user-attachments/assets/543c8b7c-512a-4289-a2d7-5c2cd9c92309" />
+
+
+* Now the agent is instructed to first get the list of research sources and then use the new get_resource_url tool to look up the URL for each source.
+  * This means the agent must make multiple tool calls, some of which depend on the initial tool call.
+  * While this example is contrived, it demonstrates a typical pattern in agent tool use called ```tool chaining```.
+
+* Tool chaining occurs when an agent uses the output of one tool to drive the input of another.
+  * In some cases, the prompt instructions define what that chain looks like.
+  * More often, we let the agent decide which tools chain into which.
+
+* Modern frontier models can also issue multiple tool calls in parallel within a single response turn, when the calls are independent of each other.
+  * An agent researching a topic might call a search tool, a calendar tool, and a knowledge base lookup all at once, then reason over the combined results.
+  * Parallel calls cut latency significantly compared to sequential chains, but they work only when the tools do not depend on each other’s output.
+  * The agent (or the developer designing the prompt) decides which is which.
+
+* The OpenAI Traces page provides an excellent way to view this complex tool chaining. Figure 2.9 sh
+
+  <img width="500" height="400" alt="image" src="https://github.com/user-attachments/assets/c4738ffd-c11e-4529-978c-ef9d707d273c" />
+
+* As shown in the figure, all agent calls to use tools or prompt the LLM are tracked.
+  * This lets us trace the tool chains by looking at the order of events and checking the inputs and outputs of tool calls.
+  * From the Traces page, we can also see at a high level when each tool or prompt call is made and how much time it takes.
+
+* This excellent tracing is included when using the OpenAI API.
+* If you want to use a different API, you can still use the Traces page, but you need to register for the API and use a key.
+* This is an advanced scenario we won’t go into in this book.
+
+* As we saw in this chapter, agents can be easy to set up and run quickly.
+  * But they can also get complicated quickly.
+  * To help manage this complexity, tools like the Traces page can be invaluable for understanding what our agents are doing and when.
+
+* Granting agents tools, local functions now and MCP-hosted services later, provides true agency; limit the tool list to reduce token overhead and failure risk.
+
+* Tool chaining lets an agent sequence multiple tool calls autonomously; trace data reveals the decision path and highlights performance bottlenecks.
+  
+* Combining prompt engineering, model tuning, typed schemas, tracing, and curated tool sets yields production-ready agents that can confidently plan, reason, and execute deep research tasks.
