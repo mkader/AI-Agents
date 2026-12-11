@@ -245,8 +245,4 @@
   * But they can also get complicated quickly.
   * To help manage this complexity, tools like the Traces page can be invaluable for understanding what our agents are doing and when.
 
-* Granting agents tools, local functions now and MCP-hosted services later, provides true agency; limit the tool list to reduce token overhead and failure risk.
-
 * Tool chaining lets an agent sequence multiple tool calls autonomously; trace data reveals the decision path and highlights performance bottlenecks.
-  
-* Combining prompt engineering, model tuning, typed schemas, tracing, and curated tool sets yields production-ready agents that can confidently plan, reason, and execute deep research tasks.
