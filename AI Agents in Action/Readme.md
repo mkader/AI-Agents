@@ -2,7 +2,7 @@
 * Code - https://github.com/cxbxmxcx/AI-Agent-Workflows
 
 * Install the Prerequisites
-  * >= Python 3.11 , Node.js 20
+  * > = Python 3.11 , Node.js 20
   * Graphviz - draws agent graphs with `draw_graph(...).view()`, which needs the Graphviz programs on your `PATH`, not only the Python package. Install them from [graphviz.org](https://graphviz.org/download/).
   * Docker or the Phoenix server - The tracing examples send their traces to Phoenix.
  
