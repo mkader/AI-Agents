@@ -18,6 +18,13 @@ azure_client = AsyncAzureOpenAI(
     api_version="2025-03-01-preview",
 )
 
+#Open AI
+agent = Agent(
+    name="Research Planner", 
+    instructions=instructions,
+    output_type=ResearchPlanModel,
+)
+
 # Basic 
 class ResearchPlanModel(BaseModel):
     tasks: List[str]
