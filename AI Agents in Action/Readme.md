@@ -34,8 +34,7 @@
   * Claude Desktop on Windows
     * [Download and install](https://claude.ai/claude-code/desktop-download)
     * When i run ```mcp install server.py``` on VSC, throws ```"Claude app not found"```.
-    * when Claude Desktop hasn't been installed and launched yet to create its config directory or on Windows, when the config folder lives inside the Microsoft Store package path rather than %APPDATA%\Claude.
-      * Quick Fixes
+    * Quick Fixes
       * Open the app and let it initialize so it creates its configuration folder.
       * %APPDATA%\Claude is missing, look under %LocalAppData%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude (or copy that Claude folder into %APPDATA%).
     * Try Again ```mcp install server.py``` on VSC, you see added server message
