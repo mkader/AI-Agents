@@ -20,6 +20,10 @@ venv\Scripts\activate
 python chapter_02/01_first_agent.py
 ```
 
+### 6. Install Dependency
+```
+pip install -r requirements.txt
+```
 ## MCP Servers on the First Run
 
 Many examples start MCP servers with `npx` (Node.js) or `uvx` (Python). The first time an example starts a server, `npx` or `uvx` downloads it, which can take from a few seconds to a minute or more; the examples wait long enough for that. To download every server ahead of time, run:
