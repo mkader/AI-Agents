@@ -1,0 +1,4 @@
+openai-agents[viz]==0.23.1  # Tools for building and running OpenAI-based agents; [viz] draws agent graphs
+openai==3.24.0  # OpenAI API client, also imported directly by a few examples
+pydantic==2.13.5  # Data validation and settings management using Python type annotations
+python-dotenv[cli]==1.2.4  # Loads environment variables from a .env file; [cli] adds "python -m dotenv run"
