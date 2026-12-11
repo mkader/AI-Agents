@@ -41,6 +41,7 @@ result = Runner.run_sync(
     input=input,
 )
 
+print(result.final_output)
 
 '''
 OUTPUT
@@ -53,4 +54,4 @@ OUTPUT
 OPENAI_API_KEY is not set, skipping trace export
 '''
 
-print(result.final_output)
+
