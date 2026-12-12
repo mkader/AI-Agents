@@ -17,8 +17,6 @@ azure_client = AsyncAzureOpenAI(
     api_version="2025-03-01-preview",
 )
 
-SCRIPT = Path(__file__).with_name("01_server.py").resolve()
-
 async def main():
     async with MCPServerSse(
         name="SSE Python Server",
