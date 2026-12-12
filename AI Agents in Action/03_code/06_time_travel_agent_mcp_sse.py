@@ -15,7 +15,7 @@ azure_client = AsyncAzureOpenAI(
     api_version="2025-03-01-preview",
 )
 
-SCRIPT = Path(__file__).with_name("01_server.py").resolve()
+SCRIPT = Path(__file__).with_name("06_time_travel_mcp_server.py").resolve()
 
 # Simulate a series of historical travel events
 travel_events = [
