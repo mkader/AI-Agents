@@ -42,3 +42,7 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+# run
+# 1st terminal: "mcp run -t sse 01_claude_mcp_server.py"
+# 2nd terminal: "python 03_mcp_agent_sse_server.py"
