@@ -1,12 +1,15 @@
 import os, asyncio, sys
 from pathlib import Path
-from agents import Agent, Runner
+from agents import Agent, Runner, set_tracing_disabled
 from agents import OpenAIChatCompletionsModel
 from dotenv import load_dotenv
 from openai import AsyncAzureOpenAI
-from agents.mcp import MCPServerSse
+from agents.mcp import MCPServerSse, MCPServerStdio, MCPServerStdioParams
 
 load_dotenv()
+
+# Tracing exports to OpenAI's platform and needs OPENAI_API_KEY; not available with Azure
+set_tracing_disabled(True)
 
 azure_client = AsyncAzureOpenAI(
     azure_deployment=os.environ["AZURE_OPENAI_DEPLOYMENT_NAME_LLM"],
@@ -25,11 +28,18 @@ travel_events = [
 ]
 
 async def main():
-    async with MCPServerSse(
+    async with MCPServerStdio(
         name="Time Tracker Server",
-        params={
-            "url": "http://localhost:8000/sse",
-        },
+        params=MCPServerStdioParams(
+            command="mcp",
+            args=["run", str(SCRIPT)],
+        ),
+      
+    #async with MCPServerSse(
+    #    name="Time Tracker Server",
+    #    params={
+    #        "url": "http://localhost:8000/sse",
+    #    },
     ) as time_tracker_server:
         agent = Agent(
             name="Assistant",
@@ -45,6 +55,7 @@ If asked for a summary or to show the journal, output all recorded events.
                 openai_client=azure_client,
             ),
         )
+
         print("Recording travels:")
         for event in travel_events:
             await Runner.run(agent, event)
@@ -53,9 +64,9 @@ If asked for a summary or to show the journal, output all recorded events.
         print("\nFinal Journal:")
         print(result.final_output)
 
-
 if __name__ == "__main__":
     asyncio.run(main())
+
 
 '''
 (venv) PS C:\mak\learn\ai_agents_in_action> python agent.py
