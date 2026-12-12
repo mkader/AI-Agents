@@ -248,3 +248,36 @@
     <img width="450" height="400" alt="image" src="https://github.com/user-attachments/assets/ac3dfccc-30dc-4191-8819-b79dbbce3c09" />
 
 ### Building MCP servers for agents
+* An agent using self-hosted tools to one that uses an MCP server that wraps and provides the same tools.
+  * This will require us to copy the internal tools into another file that wraps them within MCP.
+  * Figure 3.14 shows an example time-tracker agent whose role is to track timetravel events, record them, and return a summary of the entire journal when asked.
+
+  <img width="500" height="450" alt="image" src="https://github.com/user-attachments/assets/8ccb64c9-2d51-42f5-b7a6-bb4d3dbaa17f" />
+
+* In the figure, the agent runs in a loop, and within each cycle it captures a time travel event and records information about that event.
+  * We can see that the agent accesses the tools internally from its own codebase.
+  * The tools are for recording time travel events (record_event tool) and retrieving all the events in the journal by using the load_journal tool.
+  * After all the events have been recorded and the loop completes, the agent is asked to generate a summary, which it does by using the load_journal tool and then summarizing and outputting the results.
+  * The following listing shows this example agent, complete with tools.
+  * [05_time_travel_agent.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/03_code/05_time_travel_agent.py)
+    
+  <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/21219ea4-0680-42d7-94d0-5a1c7209a040" />
+
+  <img width="400" height="250" alt="image" src="https://github.com/user-attachments/assets/24d830df-f47f-4f93-a7b2-7c740eba678b" />
+
+#### Converting tools to an MCP server
+* The MCP SDK tools provide an easy way to convert agent tools to ones hosted on an MCP server.
+  * Figure 3.15 shows our updated time-travel-tracker agent configured to consume an MCP server that hosts the journal tools.
+  * All we need to do now is split the code into two files: one for the MCP server and the tools, and the other for the agent.
+  * [06_time_travel_mcp_server.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/03_code/06_time_travel_mcp_server.py), [06_time_travel_agent_mcp_sse.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/03_code/06_time_travel_agent_mcp_sse.py)
+  <img width="350" height="350" alt="image" src="https://github.com/user-attachments/assets/548d0c70-8577-4a5a-819a-bc85b8497624" />
+
+  <img width="400" height="300" alt="image" src="https://github.com/user-attachments/assets/b85dc9bc-c5bb-440a-9b80-a286f4da3158" />
+
+#### Consuming MCP servers locally or remotely
+* [06_time_travel_agent_mcp_stdio_sse.pyl_agent_mcp_sse.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/03_code/06_time_travel_agent_mcp_stdio_sse.py)
+
+  <img width="400" height="200" alt="image" src="https://github.com/user-attachments/assets/6cfeb29b-70b9-4b0d-9712-5f92dfa08349" />
+
+  <img width="400" height="200" alt="image" src="https://github.com/user-attachments/assets/a2459e40-0b34-4d6b-a8f3-f1fd9e627810" />
+
