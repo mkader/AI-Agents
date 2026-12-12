@@ -57,3 +57,22 @@
     * Many examples start MCP servers with `npx` (Node.js) or `uvx` (Python).
     * The first time an example starts a server, `npx` or `uvx` downloads it, which can take from a few seconds to a minute or more; the examples wait long enough for that.
     * To download every server ahead of time, run: ``` python tools/check_repo.py --servers ```
+
+* ```MCP run``` VS ```npx @modelcontextprotocol/inspector``` Command Difference
+  * mcp run server.py runs your MCP server directly over standard input/output (stdio) without a UI, whereas 
+  * npx @modelcontextprotocol/inspector launches the browser-based MCP Inspector debugging tool so you can visually test your server's tools, resources, and prompts.
+
+  | Feature	| mcp run server.py	| npx @modelcontextprotocol/inspector ...
+  | - | - | - |
+  | What it is	| Python CLI command from the mcp SDK	Official | Node.js web UI debugger for MCP servers
+  | User Interface	| None (headless stdio stream)	| Browser dashboard (http://127.0.0.1:6274)
+  | Primary | Purpose	Running the server for an MCP client (like Claude Desktop)	| Manually inspecting, testing, and debugging your server
+  | Runtime	| Python (mcp.exe in your venv)	| Node.js (npx downloads/runs the JS Inspector)
+  | How mcp dev relates	| Runs underneath as the server process	| mcp dev server.py is a Python wrapper that launches this Inspector for you
+
+
+  * When to Use Which
+    * Use mcp run server.py (or python server.py) when you want an MCP host like Claude Desktop or a custom agent to connect to your server in production or normal usage.
+      * If you run it alone in PowerShell, it will appear to hang—that's normal, because it's waiting for JSON-RPC messages over stdin.
+    * Use npx @modelcontextprotocol/inspector <command> during development when you want to click List Tools, pass test inputs to get_research_sources(), and inspect raw JSON-RPC requests/responses in your browser.
+      * (When you run mcp dev server.py, the Python CLI automatically launches npx @modelcontextprotocol/inspector under the hood—it just defaults to wrapping your command with uv run.)
