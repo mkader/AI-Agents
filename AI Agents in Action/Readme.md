@@ -30,16 +30,29 @@
   
     * No code change, add this line to your .env file instead: ``` OPENAI_AGENTS_DISABLE_TRACING=1 ```
   
-* MCP
-  * Claude Desktop on Windows
-    * [Download and install](https://claude.ai/claude-code/desktop-download)
-    * When i run ```mcp install server.py``` on VSC, throws ```"Claude app not found"```.
-    * Quick Fixes
-      * Open the app and let it initialize so it creates its configuration folder.
-      * %APPDATA%\Claude is missing, look under %LocalAppData%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude (or copy that Claude folder into %APPDATA%).
-    * Try Again ```mcp install server.py``` on VSC, you see added server message
-      <img width="767" height="137" alt="image" src="https://github.com/user-attachments/assets/ec545fe1-3b5f-4dc8-9d69-8f0019891147" />
- 
+* MCP 
+  * Claude Desktop on Windows - [Download and install](https://claude.ai/claude-code/desktop-download)
+    * ISSUE 1 : When i run ```mcp install server.py``` on VSC, throws ```"Claude app not found"```.
+      * Quick Fixes
+        * Open the app and let it initialize so it creates its configuration folder.
+        * %APPDATA%\Claude is missing, look under %LocalAppData%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude (or copy that Claude folder into %APPDATA%).
+      * Try Again ```mcp install server.py``` on VSC, you see added server message
+  
+       <img width="767" height="137" alt="image" src="https://github.com/user-attachments/assets/ec545fe1-3b5f-4dc8-9d69-8f0019891147" />
+    * ISSUE 2: After restart not seeing "Developer" Menu from  File > Settings > Developer.
+      * Help > Troubleshooting > Enable Developer Mode. Claude will restart and add a Developer menu where you can click Reload MCP Configuration or Open Developer Config File
+      * Settings > Desktop app > Manage > Extensions to see your configured local MCP servers.
+      * File > Developer
+        * open mcp log menu -> %AppData%\Local\Claude\logs\mcp.log
+        * open app config file menu -> %AppData%\Local\Claude-Data\claude_\claude_desktop_config.json
+        * open developer config file menu -> %AppData%\Local\Claude-Data\claude_\developer_settings.json
+      * But %AppData%\Roaming\Claude\claude_desktop_config.json contains { "mcpServers": {...} }
+      * FIX
+        * Copy mcpServers from %AppData%\Roaming\Claude\claude_desktop_config.json to %AppData%\Local\Claude-Data\claude_\claude_desktop_config.json (via File > Developer > Open App Config File). Restart
+      * you can see research tools
+  
+       <img width="1391" height="772" alt="image" src="https://github.com/user-attachments/assets/0fc77c75-e3a6-43dd-be7c-1ca9acbfceda" />
+          
   * MCP Servers on the First Run
     * Many examples start MCP servers with `npx` (Node.js) or `uvx` (Python).
     * The first time an example starts a server, `npx` or `uvx` downloads it, which can take from a few seconds to a minute or more; the examples wait long enough for that.
