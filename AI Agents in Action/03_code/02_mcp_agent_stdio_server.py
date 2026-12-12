@@ -45,6 +45,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 
 '''
+python 02_mcp_agent_stdio_server.py
 Running: Get the available research sources
 The available research sources are:
 
