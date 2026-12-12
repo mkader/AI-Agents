@@ -18,14 +18,12 @@ azure_client = AsyncAzureOpenAI(
 # In-memory journal state (list of entries)
 _journal = []
 
-
 @function_tool
 def record_event(entry: str) -> dict:
     """Add a new travel event to the journal."""
     _journal.append(entry)
     print(f"Event recorded: {entry}")
     return {"status": "recorded", "entry": entry}
-
 
 @function_tool
 def load_journal() -> dict:
@@ -64,3 +62,26 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+'''
+(venv) PS C:\mak\learn\ai_agents_in_action> python agent.py
+Recording travels:
+Loading journal entries...
+Event recorded: Traveled to Ancient Rome and watched a gladiator fight.
+Loading journal entries...
+Event recorded: Visited the signing of the Declaration of Independence in 1776.
+Loading journal entries...
+Event recorded: Witnessed the moon landing in 1969.
+OPENAI_API_KEY is not set, skipping trace export
+Loading journal entries...
+
+Final Journal:
+Here’s your travel history:
+
+- Traveled to Ancient Rome and watched a gladiator fight.
+- Visited the signing of the Declaration of Independence in 1776.
+- Witnessed the moon landing in 1969.
+
+Let me know if you want to add new events or need a summary!
+OPENAI_API_KEY is not set, skipping trace export
+'''
