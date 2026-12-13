@@ -255,7 +255,6 @@ The distinction from parallel flow look similar in a diagram and behave differen
  * [02_agent_to_agent_workflow.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow.py)
 
  ```mermaid
- # Agent workflow sequence diagram
  sequenceDiagram
      autonumber
      participant Main as agent.py / main()
