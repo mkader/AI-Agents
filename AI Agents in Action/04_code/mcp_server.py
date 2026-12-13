@@ -12,5 +12,10 @@ def get_research_sources() -> list[str]:
     ]
     return search_sources
 
+    #num_sources = random.randint(0, 3)
+    #if num_sources == 0:
+    #    return []
+    #return random.sample(search_sources, num_sources)
+    
 #if __name__ == "__main__":
 #   mcp.run(transport="sse")
