@@ -1,25 +1,3 @@
-'''
-#server.py
-import random
-
-from mcp.server.mcpserver import MCPServer, Context
-
-mcp = MCPServer("Research Tools")
-
-@mcp.tool()
-def get_research_sources() -> list[str]:
-    """Provides 0 to 3 random research sources."""
-    search_sources = [
-        "Wikipedia",
-        "Google",
-        "YouTube",
-    ]
-    num_sources = random.randint(0, 3)
-    if num_sources == 0:
-        return []
-    return random.sample(search_sources, num_sources)
-'''
-
 import asyncio, os
 from pathlib import Path
 from typing import List
@@ -41,7 +19,7 @@ azure_client = AsyncAzureOpenAI(
 )
 
 SANDBOX = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = Path(__file__).with_name("server.py").resolve()
+SCRIPT = Path(__file__).with_name("server.py").resolve() #return random.sample(search_sources, num_sources)
 
 async def main():
     class ResearchSourcesModel(BaseModel):
