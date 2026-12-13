@@ -338,4 +338,50 @@ The distinction from parallel flow look similar in a diagram and behave differen
     
   <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/2179aa09-4b60-4031-be05-a7c9dd40e1eb" />
   
+## Understanding handoffs in agent flows
+* As we saw in the last section’s code example, managing the data flow between agents and external code requires strict adherence to typing and formatting.
+  * How you implement typing and formatting varies based on the communication flow you want for your agent’s channel.
 
+* Figure 4.7 shows three common communication patterns we use in agents.
+  * On the left side of the figure is the enhanced agent handoff with a guardrail pattern used by the OpenAI Agents SDK.
+    * The benefit here is that all communication can be filtered and monitored on the main conversation thread, maintaining context and limiting token overhead.
+    * The disadvantage of this pattern is that restoring the conversation thread requires some finesse if the handoff breaks.
+
+  <img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/e890df4c-0ebd-449b-8033-38675288d15d" />
+
+### Agent-to-agent flow with handoffs
+* The handoff pattern transfers control from one agent to another internally without the need to code the transition as we did earlier.
+  * Handoffs reduce orchestration code but make dependencies implicit in prompts and harder to inspect.
+  * Still, the agents themselves must know which agent they hand off to.
+  * This means we need to modify the agent instructions and how we connect agents, as seen in the following listing.
+
+ <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/0e5b77e1-476b-400b-9e36-5100c6c38c3e" />
+
+ * You will notice that the code has become simpler, and the transitions from agent to agent are more seamless.
+   * But this also means that agents now need to explicitly explain which agent (by name) to hand off to for the next step in their instructions.
+   * That means an agent can no longer live in complete isolation from the flow.
+   * It also means that understanding all the connections in a complex agentic system may be challenging.
+   * Fortunately, we have a few ways to visualize agent flows.
+
+ * [04_agent_to_agent_handoffs.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs.py)
+
+### Visualizing agent flows
+* There are a few built-in benefits to using the handoff pattern with OpenAI built-in traces.
+  * One is visualizing the flow graph of the agents using the code in listing 4.6.
+  * The visualization does not yet show the MCP servers each agent consumes, but the agent-toagent flow is rendered automatically.
+
+* The graph visualization of the agent flow is a good way to document your agent process because it gives you an overview of the flow.
+ 
+* You can also view the agent flow on the OpenAI > Dashboard > Traces page. Figure 4.8 shows the draw_graph view beside the agent flow on the Traces page.
+
+ <img width="450" height="450" alt="image" src="https://github.com/user-attachments/assets/75229c90-8369-48aa-a89b-272ff72680a6" />
+  
+* Install graphviz
+ ```
+ winget install graphviz
+ $env:Path = "C:\Program Files\Graphviz\bin;$env:Path"
+ dot -V
+ ```
+* [05_visualizing_agent_flows.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/05_visualizing_agent_flows.py)
+
+  <img width="300" height="400" alt="image" src="https://github.com/user-attachments/assets/a82010aa-b069-4982-9c3e-9379f471dfed" />
