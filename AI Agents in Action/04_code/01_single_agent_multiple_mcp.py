@@ -20,7 +20,7 @@ azure_client = AsyncAzureOpenAI(
 set_tracing_disabled(True)
 
 SANDBOX = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = Path(__file__).with_name("server.py").resolve()
+SCRIPT = Path(__file__).with_name("mcp_server.py").resolve()
 
 async def main():
     # Instantiate the servers first…
