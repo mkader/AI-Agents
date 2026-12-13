@@ -304,3 +304,38 @@ The distinction from parallel flow look similar in a diagram and behave differen
      Filesystem-->>Main: result.final_output
      Main->>Main: Print final response
  ```
+### Agency and decision-making in agent flows
+* Figure 4.6 shows an example of an agent flow with an external decision point implemented in code.
+  * By coding this decision, we ensure that the output from the research agent is always above zero, effectively creating a guardrail to prevent unpredictable behavior.
+  * Leaving this decision to the agent may result in this hard rule (guardrail) being bypassed.
+ 
+  <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/3b6f1289-1dbe-4383-9e04-701ce2d36b8e" />
+  
+* Listing 4.3 shows the changes added to support this deterministic decision-making process (guardrail) in the agent flow.
+  * As part of this update, we also updated the Research Tools MCP server to produce a random set of search sources.
+  * This change simulates the variability of other tool use or processes.
+
+  * We simulate a random number of search sources to reflect an LLM-powered agent’s stochastic process and output. 
+   * Remember, we always must assume that output may vary unless we take steps to make it more deterministic through output typing or other patterns. 
+
+  <img width="350" height="150" alt="image" src="https://github.com/user-attachments/assets/5c289ae5-44d0-43b7-ad91-5236cc5204d7" />
+
+* Listing 4.4 shows the changes to the agents and agent flow needed to support this decision-making process. Code upated
+  * The research agent - the structured output (ResearchSourcesModel) enforces the response shape at the SDK level, so the agent cannot return malformed data even if the underlying LLM tries to.
+    * This makes it easy to confirm whether no sources are returned (the list is empty) or sources exist (the list contains strings).
+    * If we allowed an unconstrained string output instead, we would need add parsing logic to extract sources.
+  * Define the decision point as the check that determines how many search sources are returned.
+    * If sources are returned, we create a dictionary to hold the inputs with labels.
+    * When it is converted to a string and sent to the agent, it becomes a JSON input with the same labels, which helps the agent.
+    * Instead of passing the input as a dictionary, we could pass the conversation history for each step.
+    * But exchanging conversation history can confuse the agents, and it is generally better to give an agent only the information it needs.
+    * This method also significantly reduces token overhead, but it still has limitations, which we will address in this chapter.
+  * After the decision point, we continue by passing the research plan (either real or static) to the filesystem agent, which is then responsible for writing the file output.
+
+  * Again, it is always best practice to output a consistent format and data type regardless of internal processes for agents and agent flows.
+
+  * [03_agent_to_agent_decisions.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py)
+    
+  <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/2179aa09-4b60-4031-be05-a7c9dd40e1eb" />
+  
+
