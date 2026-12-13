@@ -19,7 +19,7 @@ azure_client = AsyncAzureOpenAI(
 )
 
 SANDBOX = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = Path(__file__).with_name("server.py").resolve() #return random.sample(search_sources, num_sources)
+SCRIPT = Path(__file__).with_name("mcp_server.py").resolve() #return random.sample(search_sources, num_sources)
 
 async def main():
     class ResearchSourcesModel(BaseModel):
