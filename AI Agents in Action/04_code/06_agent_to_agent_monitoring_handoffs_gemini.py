@@ -23,7 +23,7 @@ gemini_client = AsyncOpenAI(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 
-llm_model = OpenAIChatCompletionsModel(
+gemini_llm_model = OpenAIChatCompletionsModel(
     model="gemini-3.8-flash",  # Or another Gemini model like "gemini-2.5-pro"
     openai_client=gemini_client,
 )
@@ -73,7 +73,7 @@ Do not make up or invent any research sources.
 Always hand off to the thinking agent.
 """,    
         output_type=ResearchSourcesModel,
-        model = llm_model,
+        model = gemini_llm_model,
     )
 
     thinking_agent = Agent(
@@ -85,7 +85,7 @@ You will receive a list of research sources from the research agent.
 Use the sequentialThinking tool to create a research plan based on the sources.
 Always hand off to the filesystem agent.
 """,
-        model = llm_model, 
+        model = gemini_llm_model, 
     )
 
     filesystem_agent = Agent(
@@ -95,7 +95,7 @@ You are a filesystem assistant.
 Your role is to write the output as a text file.
 Never make up or invent any output.
 """,
-        model = llm_model,
+        model = gemini_llm_model,
     )
 
     async with (
