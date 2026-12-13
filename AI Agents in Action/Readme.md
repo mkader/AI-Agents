@@ -3,7 +3,11 @@
 
 * Install the Prerequisites
   * &gt;= Python 3.11 , Node.js 20
-  * Graphviz - draws agent graphs with `draw_graph(...).view()`, which needs the Graphviz programs on your `PATH`, not only the Python package. Install them from [graphviz.org](https://graphviz.org/download/).
+  * ```
+    winget install graphviz
+    $env:Path = "C:\Program Files\Graphviz\bin;$env:Path"
+    dot -V
+    ```
   * Docker or the Phoenix server - The tracing examples send their traces to Phoenix.
  
 * Create Your Environment - On Windows:
