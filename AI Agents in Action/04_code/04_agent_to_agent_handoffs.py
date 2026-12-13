@@ -1,22 +1,3 @@
-'''
-server.py
-
-import random
-
-from mcp.server.mcpserver import MCPServer, Context
-
-mcp = MCPServer("Research Tools")
-
-@mcp.tool()
-def get_research_sources() -> list[str]:
-    """Provides 0 to 3 random research sources."""
-    search_sources = [
-        "Wikipedia",
-        "Google",
-        "YouTube",
-    ]
-    return search_sources
-'''
 import asyncio, os
 from pathlib import Path
 from typing import List
