@@ -198,3 +198,110 @@ The distinction from parallel flow look similar in a diagram and behave differen
   * At Claude Sonnet 4.6 input rates, that is roughly $0.02 to $0.04 per call in pure tool-description overhead, multiplied across every step of an agent loop.
 
   <img width="650" height="350" alt="image" src="https://github.com/user-attachments/assets/cd8997c8-7374-4312-8002-982233558d02" />
+
+ * [01_single_agent_multiple_mcp.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/01_single_agent_multiple_mcp.py)
+   
+ ```mermaid
+ sequenceDiagram
+     autonumber
+     participant Main as agent.py / main()
+     participant Runner as Agents SDK Runner
+     participant Azure as Azure OpenAI
+     participant ResearchMCP as Research Tools MCP
+     participant ThinkingMCP as Sequential Thinking MCP
+     participant FilesystemMCP as Filesystem MCP
+ 
+     Main->>ResearchMCP: Start server.py via mcp run
+     Main->>ThinkingMCP: Start sequential-thinking via npx
+     Main->>FilesystemMCP: Start filesystem via npx (SANDBOX)
+     Main->>Main: Create one Assistant with instructions,<br/>Azure model, and all three MCP servers
+ 
+     Main->>Runner: Runner.run(Assistant, research goal)
+     loop Model-driven tool calls following Assistant instructions
+         Runner->>Azure: Send goal, instructions, and available tools
+         alt Research step
+             Azure-->>Runner: Request research tool
+             Runner->>ResearchMCP: Execute research tool
+             ResearchMCP-->>Runner: Research result
+         else Planning step
+             Azure-->>Runner: Request sequential-thinking tool
+             Runner->>ThinkingMCP: Plan research
+             ThinkingMCP-->>Runner: Planning result
+         else Write plan step
+             Azure-->>Runner: Request filesystem tool
+             Runner->>FilesystemMCP: Write plan as a text file in SANDBOX
+             FilesystemMCP-->>Runner: File operation result
+         end
+     end
+     Azure-->>Runner: Final response
+     Runner-->>Main: result.final_output
+     Main->>Main: Print final response
+ ```
+
+### Building an agent-to-agent flow
+* Agent-to-agent flows are similar to prompt chaining, where the output of one prompt is chained to the next.
+  * The difference between prompts and agents is that agents can make decisions through tool use.
+  * convert the single agent (figure 4.4 )to the multi-agent flow pattern shown at the bottom of the figure
+
+* In general, when decomposing an agent, consider the roles it performs, then split the agent by role.
+  * Breaking down by role allows you to better define the agent’s limitations and ownership, which also reinforces the role in the agent instructions and limits ownership to the tools required for that role.
+
+* Listing 4.2, create a new agent for each MCP server and define a role specific to that server.
+  * How you break up a single agent may vary based on the tools it uses, the roles you want, and your expected outputs.
+  * As a rule, think about specializing agents first, and then map roles appropriate to those specializations.
+ 
+ <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/cad175df-5c4f-4c6c-8e79-93722edab547" />
+
+ * [02_agent_to_agent_workflow.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow.py)
+
+ ```mermaid
+ # Agent workflow sequence diagram
+ sequenceDiagram
+     autonumber
+     participant Main as agent.py / main()
+     participant Research as Research Agent
+     participant Thinking as Thinking Agent
+     participant Filesystem as Filesystem Agent
+     participant Azure as Azure OpenAI
+     participant ResearchMCP as Research Tools MCP
+     participant ThinkingMCP as Sequential Thinking MCP
+     participant FilesystemMCP as Filesystem MCP
+ 
+     Main->>ResearchMCP: Start server.py via mcp run
+     Main->>ThinkingMCP: Start sequential-thinking via npx
+     Main->>FilesystemMCP: Start filesystem via npx (SANDBOX)
+     Main->>Main: Create agents and connect MCP servers
+     Main->>Research: Runner.run(goal)
+     Research->>Azure: Generate response using research instructions
+     Azure-->>Research: Response or tool request
+     opt Research tool requested
+         Research->>ResearchMCP: Execute requested tool
+         ResearchMCP-->>Research: Tool result
+         Research->>Azure: Continue with tool result
+         Azure-->>Research: Final research output
+     end
+     Research-->>Main: result.final_output
+ 
+     Main->>Thinking: Runner.run(research output)
+     Thinking->>Azure: Generate response using planning instructions
+     Azure-->>Thinking: Response or tool request
+     opt Sequential-thinking tool requested
+         Thinking->>ThinkingMCP: Execute requested tool
+         ThinkingMCP-->>Thinking: Tool result
+         Thinking->>Azure: Continue with tool result
+         Azure-->>Thinking: Final plan
+     end
+     Thinking-->>Main: result.final_output
+ 
+     Main->>Filesystem: Runner.run(plan)
+     Filesystem->>Azure: Generate response using file-writing instructions
+     Azure-->>Filesystem: Response or tool request
+     opt Filesystem tool requested
+         Filesystem->>FilesystemMCP: Write research plan in SANDBOX
+         FilesystemMCP-->>Filesystem: Tool result
+         Filesystem->>Azure: Continue with tool result
+         Azure-->>Filesystem: Final response
+     end
+     Filesystem-->>Main: result.final_output
+     Main->>Main: Print final response
+ ```
