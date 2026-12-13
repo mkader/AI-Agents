@@ -335,10 +335,83 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
   * Again, it is always best practice to output a consistent format and data type regardless of internal processes for agents and agent flows.
 
-  * [03_agent_to_agent_decisions.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py)
+* [03_agent_to_agent_decisions.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py)
+
+    <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/2179aa09-4b60-4031-be05-a7c9dd40e1eb" />
     
-  <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/2179aa09-4b60-4031-be05-a7c9dd40e1eb" />
-  
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Main as main
+    participant Runner as Runner
+    participant Research as Research Agent
+    participant Azure as Azure OpenAI
+    participant ResearchMCP as MCP: Research Tools
+    participant Thinking as Thinking Agent
+    participant ThinkingMCP as MCP: sequential-thinking
+    participant Filesystem as Filesystem Agent
+    participant FilesystemMCP as MCP: filesystem
+
+    Note over Main,Azure: Load environment and configure Azure OpenAI before main starts
+    Main->>Research: Create agent with structured output and Azure model
+    Main->>Thinking: Create agent with Azure model
+    Main->>Filesystem: Create agent with Azure model
+    Main->>ResearchMCP: Start configured research stdio server
+    Main->>ThinkingMCP: Start sequential-thinking server
+    Main->>FilesystemMCP: Start filesystem server with SANDBOX as root
+
+    Note over Main,Research: Goal: Produce a research plan to find "The Hitchhiker's Guide to the Galaxy"
+    Main->>Research: Assign Research Tools MCP server
+    Main->>Runner: run(research_agent, goal)
+    activate Runner
+    Runner->>Azure: Send goal and research instructions
+    opt Research Agent requests MCP tools
+        Azure-->>Runner: Request tool calls
+        Runner->>ResearchMCP: Execute requested tool calls
+        ResearchMCP-->>Runner: Return tool results
+        Runner->>Azure: Send tool results
+    end
+    Azure-->>Runner: Structured ResearchSourcesModel output
+    Runner-->>Main: result.final_output
+    deactivate Runner
+    Main->>Main: Extract research_sources
+
+    alt research_sources is non-empty
+        Main->>Thinking: Assign sequential-thinking MCP server
+        Main->>Runner: Run Thinking Agent with sources and goal
+        activate Runner
+        Runner->>Azure: Send sources and planning instructions
+        opt Thinking Agent requests MCP tools
+            Azure-->>Runner: Request tool calls
+            Runner->>ThinkingMCP: Execute requested tool calls
+            ThinkingMCP-->>Runner: Return tool results
+            Runner->>Azure: Send tool results
+        end
+        Azure-->>Runner: Final research plan
+        Runner-->>Main: result.final_output
+        deactivate Runner
+    else research_sources is empty
+        Main->>Main: Set "No research sources found and no plan was created."
+    end
+
+    Main->>Filesystem: Assign filesystem MCP server
+    Main->>Runner: Run Filesystem Agent with plan and goal
+    activate Runner
+    Runner->>Azure: Send plan and filesystem instructions
+    opt Filesystem Agent requests MCP tools
+        Azure-->>Runner: Request tool calls
+        Runner->>FilesystemMCP: Execute requested tool calls
+        FilesystemMCP-->>Runner: Return tool results
+        Runner->>Azure: Send tool results
+    end
+    Azure-->>Runner: Final response
+    Runner-->>Main: result.final_output
+    deactivate Runner
+    Main->>Main: Print result.final_output
+
+    Note over Main,FilesystemMCP: Exit async context and close all three MCP sessions
+```
+
 ## Understanding handoffs in agent flows
 * As we saw in the last section’s code example, managing the data flow between agents and external code requires strict adherence to typing and formatting.
   * How you implement typing and formatting varies based on the communication flow you want for your agent’s channel.
@@ -365,6 +438,55 @@ The distinction from parallel flow look similar in a diagram and behave differen
    * Fortunately, we have a few ways to visualize agent flows.
 
  * [04_agent_to_agent_handoffs.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs.py)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as agent.py
+    participant Azure as Azure OpenAI
+    participant Research as Research Agent
+    participant ResearchTools as Research Tools MCP
+    participant Thinking as Thinking Agent
+    participant Sequential as Sequential Thinking MCP
+    participant Filesystem as Filesystem Agent
+    participant FS as Filesystem MCP
+
+    App->>Azure: Create AsyncAzureOpenAI client
+    App->>ResearchTools: Start MCP server
+    App->>Sequential: Start sequential-thinking MCP server
+    App->>FS: Start filesystem MCP server
+
+    App->>Research: Create agent and Azure model
+    App->>Thinking: Create agent and Azure model
+    App->>Filesystem: Create agent and Azure model
+
+    App->>Research: Attach research MCP server
+    App->>Research: Configure handoff to Thinking Agent
+    App->>Thinking: Attach sequential-thinking MCP server
+    App->>Thinking: Configure handoff to Filesystem Agent
+    App->>Filesystem: Attach filesystem MCP server
+
+    App->>Research: Runner.run(goal, max_turns=25)
+    Research->>Azure: Request research response
+    Azure-->>Research: Generated research-source result
+    Research->>ResearchTools: get_research_sources()
+    ResearchTools-->>Research: [Wikipedia, Google, YouTube]
+
+    Research->>Thinking: Hand off ResearchSourcesModel
+    Thinking->>Azure: Request research-plan response
+    Azure-->>Thinking: Generated planning response
+    Thinking->>Sequential: sequentialThinking(tool)
+    Sequential-->>Thinking: Research plan
+
+    Thinking->>Filesystem: Hand off research plan
+    Filesystem->>Azure: Request filesystem operation
+    Azure-->>Filesystem: Generated response
+    Filesystem->>FS: Write output text file
+    FS-->>Filesystem: Write result
+
+    Filesystem-->>App: Return final output
+```
+
 
 ### Visualizing agent flows
 * There are a few built-in benefits to using the handoff pattern with OpenAI built-in traces.
@@ -417,6 +539,60 @@ The distinction from parallel flow look similar in a diagram and behave differen
   * Deterministic checks run first and cheaply, classifier models catch structured risks, and LLM guardrails handle the semantic cases that the cheaper layers cannot.
   * Using LLMs to validate LLMs has its own failure modes (the validator can be wrong in the same direction as the agent), which is one more reason not to make the LLM guardrail the only line of defense.
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as agent.py
+    participant Gemini as Gemini API
+    participant Research as Research Agent
+    participant ResearchTools as Research Tools MCP
+    participant Thinking as Thinking Agent
+    participant Sequential as Sequential Thinking MCP
+    participant Filesystem as Filesystem Agent
+    participant FS as Filesystem MCP
+
+    App->>Gemini: Create AsyncOpenAI Gemini client
+    App->>Gemini: Configure gemini-3.8-flash model
+    App->>ResearchTools: Start MCP server
+    App->>Sequential: Start sequential-thinking MCP server
+    App->>FS: Start filesystem MCP server
+
+    App->>Research: Create Research Agent
+    App->>Thinking: Create Thinking Agent
+    App->>Filesystem: Create Filesystem Agent
+
+    App->>Research: Attach research MCP server
+    App->>App: Create handoff callback research_handoff()
+    App->>Research: Configure handoff to Thinking Agent with ResearchSourcesModel
+    App->>Thinking: Attach sequential-thinking MCP server
+    App->>Thinking: Configure handoff to Filesystem Agent
+    App->>Filesystem: Attach filesystem MCP server
+
+    App->>Research: Runner.run(goal, max_turns=25)
+    Research->>Gemini: Send goal and agent instructions
+    Gemini-->>Research: Generated response
+    Research->>ResearchTools: get_research_sources()
+    ResearchTools-->>Research: [Wikipedia, Google, YouTube]
+    Research-->>Research: Build ResearchSourcesModel
+
+    Research->>App: Invoke research_handoff(ctx, sources)
+    App-->>App: Print Thinking agent called with sources
+    Research->>Thinking: Handoff with research sources
+    Thinking->>Gemini: Send sources and planning instructions
+    Gemini-->>Thinking: Generated planning response
+    Thinking->>Sequential: sequentialThinking
+    Sequential-->>Thinking: Research plan
+
+    Thinking->>Filesystem: Handoff research plan
+    Filesystem->>Gemini: Send filesystem instructions
+    Gemini-->>Filesystem: Generated response
+    Filesystem->>FS: Write output text file
+    FS-->>Filesystem: Write result
+
+    Filesystem-->>App: Return final output
+```
+
+
 ### Implementing input and output guardrails
 * The figure 4.9 shows how the guardrails now wrap the agent and can be used to validate or correct the input.
   * We could use code or agents to perform this validation.
@@ -429,6 +605,66 @@ The distinction from parallel flow look similar in a diagram and behave differen
    
  <img width="350" height="150" alt="image" src="https://github.com/user-attachments/assets/474c1963-c1ab-4aa5-aeee-bc550ab1a7fb" />
  <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/2cfcb3d6-3825-43f4-8a55-7b42b95bf425" />
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as agent.py
+    participant Assistant as Assistant Agent
+    participant InputGuard as Input Guardrail
+    participant Gemini as Gemini API
+    participant ResearchTools as Research Tools MCP
+    participant Sequential as Sequential Thinking MCP
+    participant FS as Filesystem MCP
+    participant OutputGuard as Output Guardrail
+
+    App->>Gemini: Create AsyncOpenAI Gemini client
+    App->>Gemini: Configure gemini-3.8-flash model
+    App->>ResearchTools: Start MCP server
+    App->>Sequential: Start sequential-thinking MCP server
+    App->>FS: Start filesystem MCP server
+
+    App->>Assistant: Create Agent with instructions
+    App->>Assistant: Attach ResearchTools, Sequential Thinking, and Filesystem MCP servers
+    App->>Assistant: Configure ResearchOutputModel
+    App->>Assistant: Configure input and output guardrails
+
+    App->>Assistant: Runner.run(goal)
+    Assistant->>InputGuard: Check goal
+    InputGuard->>InputGuard: Search for forbidden title
+    alt Forbidden title found
+        InputGuard-->>Assistant: tripwire_triggered=true
+        Assistant-->>App: InputGuardrailTripwireTriggered
+        App-->>App: Print guardrail message
+    else Forbidden title not found
+        InputGuard-->>Assistant: tripwire_triggered=false
+        Assistant->>Gemini: Send instructions and allowed goal
+        Gemini-->>Assistant: Generated response
+
+        Assistant->>ResearchTools: get_research_sources()
+        ResearchTools-->>Assistant: [Wikipedia, Google, YouTube]
+
+        Assistant->>Sequential: sequentialThinking
+        Sequential-->>Assistant: Research plan
+
+        Assistant->>FS: Write research plan text file
+        FS-->>Assistant: research_plan_file path
+
+        Assistant->>OutputGuard: Validate ResearchOutputModel
+        OutputGuard->>OutputGuard: Check research_plan length >= 100
+        alt Plan is shorter than 100 characters
+            OutputGuard-->>Assistant: tripwire_triggered=true
+            Assistant-->>App: OutputGuardrailTripwireTriggered
+            App-->>App: Print plan length and guardrail message
+        else Plan is sufficient
+            OutputGuard-->>Assistant: tripwire_triggered=false
+            Assistant-->>App: Final ResearchOutputModel
+            App-->>App: Print result
+        end
+    end
+
+    App-->>App: Print Done for output guardrail path
+```
 
 ### Using agents as guardrails
 * Using agents to validate and guardrail other agents introduces complexity in these flows.
