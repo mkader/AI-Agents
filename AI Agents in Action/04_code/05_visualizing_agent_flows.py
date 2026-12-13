@@ -1,0 +1,121 @@
+import asyncio, os
+from pathlib import Path
+from typing import List
+from pydantic import BaseModel
+
+from agents import Agent, Runner
+from agents.mcp import MCPServerStdio, MCPServerStdioParams
+from agents import OpenAIChatCompletionsModel
+from dotenv import load_dotenv
+from openai import AsyncAzureOpenAI
+
+load_dotenv()
+
+azure_client = AsyncAzureOpenAI(
+    azure_deployment=os.environ["AZURE_OPENAI_DEPLOYMENT_NAME_LLM"],
+    api_key=os.environ["AZURE_OPENAI_API_KEY"],
+    azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT_LLM"],
+    api_version="2025-03-01-preview",
+)
+
+SANDBOX = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = Path(__file__).with_name("server.py").resolve()
+
+async def main():
+    class ResearchSourcesModel(BaseModel):
+        research_sources: List[str]
+        """A list of research sources to use for research."""
+
+    # Instantiate the servers first…
+    servers = [
+        MCPServerStdio(
+            name="Research Tools",
+            params=MCPServerStdioParams(
+                command="mcp",
+                args=["run", str(SCRIPT)],
+            ),
+        ),
+        MCPServerStdio(
+            name="sequential-thinking",
+            params={
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-sequential-thinking@2026.8.31"],
+            },
+            client_session_timeout_seconds=60,
+        ),
+        MCPServerStdio(
+            name="filesystem",
+            params={
+                "command": "npx",
+                "args": ["-y", "@modelcontextprotocol/server-filesystem@2026.8.31", SANDBOX],
+            },
+            client_session_timeout_seconds=60,
+        ),
+    ]
+
+# Instantiate the agents first…
+    research_agent = Agent(
+        name="Research Agent",
+        instructions="""
+You are a research assistant.
+Your role is to find research sources. 
+Do not make up or invent any research sources.
+Always hand off to the thinking agent.
+""",    
+        output_type=ResearchSourcesModel,
+        model=OpenAIChatCompletionsModel(
+            model=os.environ["AZURE_OPENAI_DEPLOYMENT_NAME_LLM"],
+            openai_client=azure_client,
+        ),
+    )
+
+    thinking_agent = Agent(
+        name="Thinking Agent",
+        instructions="""
+You are a research planning assistant.
+Your role is to plan the research.
+You will receive a list of research sources from the research agent.
+Use the sequentialThinking tool to create a research plan based on the sources.
+Always hand off to the filesystem agent.
+""",
+        model=OpenAIChatCompletionsModel(
+            model=os.environ["AZURE_OPENAI_DEPLOYMENT_NAME_LLM"],
+            openai_client=azure_client,
+        ),    
+    )
+
+    filesystem_agent = Agent(
+        name="Filesystem Agent",
+        instructions="""
+You are a filesystem assistant.
+Your role is to write the output as a text file.
+Never make up or invent any output.
+""",
+        model=OpenAIChatCompletionsModel(
+            model=os.environ["AZURE_OPENAI_DEPLOYMENT_NAME_LLM"],
+            openai_client=azure_client,
+        ),    
+    )
+
+    async with (
+        servers[0] as research_srv,
+        servers[1] as thinking_srv,
+        servers[2] as fs_srv,
+    ):
+        
+        goal = "Produce a research plan to find the book 'The Hitchhiker's Guide to the Galaxy'"
+        
+        # configure agent structure and mcp servers
+        research_agent.mcp_servers = [research_srv]
+        research_agent.handoffs = [thinking_agent]
+        thinking_agent.mcp_servers = [thinking_srv]
+        thinking_agent.handoffs = [filesystem_agent]
+        filesystem_agent.mcp_servers = [fs_srv]
+
+        from agents.extensions.visualization import draw_graph
+
+        draw_graph(research_agent).view()
+        input("Press Enter to continue...")
+
+if __name__ == "__main__":
+    asyncio.run(main())
