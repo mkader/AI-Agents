@@ -335,9 +335,9 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
   * Again, it is always best practice to output a consistent format and data type regardless of internal processes for agents and agent flows.
 
-* [03_agent_to_agent_decisions.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py)
-
     <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/2179aa09-4b60-4031-be05-a7c9dd40e1eb" />
+
+* [03_agent_to_agent_decisions.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py)
     
 ```mermaid
 sequenceDiagram
@@ -513,32 +513,6 @@ sequenceDiagram
 
 * [06_agent_to_agent_monitoring_handoffs_gemini.py Used Gemini Model](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini.py)
 
-* Using the callback function, we can see the data as it passes from agent to agent.
-  * Additionally, we could process the data further and execute other agent workflows at the handoff point.
-  * This may also seem like a good way to validate data as it moves from agent to agent, but there is a better pattern for this: ```the guardrail```.
-  * As a guide, use callbacks to observe and log, but use guardrails when you want to block or correct bad data.
- 
- ## Validating agent flows with guardrails
- * To successfully create complex agent flows, we need to validate the data that enters and exits a flow as well as the agent-to-agent transfers within it.
-   * ```Guardrails``` provide this validation, but they are not just content filters.
-   * A ```guardrail``` is a semantic circuit breaker that halts execution before a risky action is committed, which is a meaningfully different design pattern from filtering output after the fact.
-
-* LLM-based guardrails run an additional model call (or several) per agent step, which adds latency and tokens to every interaction the guardrail covers.
-  * For high-volume agent systems, the guardrail layer can rival or exceed the cost of the agent itself.
-
-* Cheaper alternatives exist and should be the first move where they apply.
-  * Regex and schema validation catch malformed outputs deterministically, but if overused, can increase latency.
-  * Classifier models (small, fine-tuned models for toxicity, PII, and prompt injection) catch structured risks at a fraction of the LLM-call cost.
-  * Code-based validation (assertions, type checks, business-rule predicates) catches violations the agent should never produce in the first place.
-
-* LLM-based guardrails earn their cost when the validation is genuinely semantic and cannot be expressed as a deterministic rule.
-  * Examples include checking whether an agent’s plan satisfies a fuzzy quality bar, whether a response is appropriate for the user’s apparent emotional state, or whether a tool call’s intent matches the user’s actual request.
-  * These are the cases where deterministic checks fail because the validation requires understanding rather than matching.
-
-* A practical defense-in-depth posture combines the layers.
-  * Deterministic checks run first and cheaply, classifier models catch structured risks, and LLM guardrails handle the semantic cases that the cheaper layers cannot.
-  * Using LLMs to validate LLMs has its own failure modes (the validator can be wrong in the same direction as the agent), which is one more reason not to make the LLM guardrail the only line of defense.
-
 ```mermaid
 sequenceDiagram
     autonumber
@@ -592,6 +566,31 @@ sequenceDiagram
     Filesystem-->>App: Return final output
 ```
 
+* Using the callback function, we can see the data as it passes from agent to agent.
+  * Additionally, we could process the data further and execute other agent workflows at the handoff point.
+  * This may also seem like a good way to validate data as it moves from agent to agent, but there is a better pattern for this: ```the guardrail```.
+  * As a guide, use callbacks to observe and log, but use guardrails when you want to block or correct bad data.
+ 
+ ## Validating agent flows with guardrails
+ * To successfully create complex agent flows, we need to validate the data that enters and exits a flow as well as the agent-to-agent transfers within it.
+   * ```Guardrails``` provide this validation, but they are not just content filters.
+   * A ```guardrail``` is a semantic circuit breaker that halts execution before a risky action is committed, which is a meaningfully different design pattern from filtering output after the fact.
+
+* LLM-based guardrails run an additional model call (or several) per agent step, which adds latency and tokens to every interaction the guardrail covers.
+  * For high-volume agent systems, the guardrail layer can rival or exceed the cost of the agent itself.
+
+* Cheaper alternatives exist and should be the first move where they apply.
+  * Regex and schema validation catch malformed outputs deterministically, but if overused, can increase latency.
+  * Classifier models (small, fine-tuned models for toxicity, PII, and prompt injection) catch structured risks at a fraction of the LLM-call cost.
+  * Code-based validation (assertions, type checks, business-rule predicates) catches violations the agent should never produce in the first place.
+
+* LLM-based guardrails earn their cost when the validation is genuinely semantic and cannot be expressed as a deterministic rule.
+  * Examples include checking whether an agent’s plan satisfies a fuzzy quality bar, whether a response is appropriate for the user’s apparent emotional state, or whether a tool call’s intent matches the user’s actual request.
+  * These are the cases where deterministic checks fail because the validation requires understanding rather than matching.
+
+* A practical defense-in-depth posture combines the layers.
+  * Deterministic checks run first and cheaply, classifier models catch structured risks, and LLM guardrails handle the semantic cases that the cheaper layers cannot.
+  * Using LLMs to validate LLMs has its own failure modes (the validator can be wrong in the same direction as the agent), which is one more reason not to make the LLM guardrail the only line of defense.
 
 ### Implementing input and output guardrails
 * The figure 4.9 shows how the guardrails now wrap the agent and can be used to validate or correct the input.
@@ -600,11 +599,11 @@ sequenceDiagram
  <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/7e98965e-7d0e-4c13-a473-bc3377a67680" />
 
 * Listing 4.8 shows agent input and output guardrails implemented with the Guardrail pattern exposed in the Agents SDK
-
- * [07_input_output_guardrails_gemini.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini.py)
    
  <img width="350" height="150" alt="image" src="https://github.com/user-attachments/assets/474c1963-c1ab-4aa5-aeee-bc550ab1a7fb" />
  <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/2cfcb3d6-3825-43f4-8a55-7b42b95bf425" />
+
+* [07_input_output_guardrails_gemini.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini.py)
 
 ```mermaid
 sequenceDiagram
