@@ -304,6 +304,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
      Filesystem-->>Main: result.final_output
      Main->>Main: Print final response
  ```
+
 ### Agency and decision-making in agent flows
 * Figure 4.6 shows an example of an agent flow with an external decision point implemented in code.
   * By coding this decision, we ensure that the output from the research agent is always above zero, effectively creating a guardrail to prevent unpredictable behavior.
@@ -376,12 +377,246 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
  <img width="450" height="450" alt="image" src="https://github.com/user-attachments/assets/75229c90-8369-48aa-a89b-272ff72680a6" />
   
-* Install graphviz
- ```
- winget install graphviz
- $env:Path = "C:\Program Files\Graphviz\bin;$env:Path"
- dot -V
- ```
 * [05_visualizing_agent_flows.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/05_visualizing_agent_flows.py)
 
   <img width="300" height="400" alt="image" src="https://github.com/user-attachments/assets/a82010aa-b069-4982-9c3e-9379f471dfed" />
+
+### Monitoring the handoff
+* Currently, the default handling of the agent handoff does not indicate what data is handed off to the next agent.
+  * Understanding what data passes from agent to agent can be crucial when debugging complex agent behavior that is not performing as expected.
+  * To expose this data, we need to use the handoff wrapper function to monitor what passes from one agent to the next and why the handoff was made.
+  * The next listing shows how this function is used to monitor and potentially validate the data passed from one agent to another.
+
+ <img width="450" height="300" alt="image" src="https://github.com/user-attachments/assets/3d8354fc-0895-48ec-9b6d-b7ae7295a42c" />
+
+* [06_agent_to_agent_monitoring_handoffs_gemini.py Used Gemini Model](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini.py)
+
+* Using the callback function, we can see the data as it passes from agent to agent.
+  * Additionally, we could process the data further and execute other agent workflows at the handoff point.
+  * This may also seem like a good way to validate data as it moves from agent to agent, but there is a better pattern for this: ```the guardrail```.
+  * As a guide, use callbacks to observe and log, but use guardrails when you want to block or correct bad data.
+ 
+ ## Validating agent flows with guardrails
+ * To successfully create complex agent flows, we need to validate the data that enters and exits a flow as well as the agent-to-agent transfers within it.
+   * ```Guardrails``` provide this validation, but they are not just content filters.
+   * A ```guardrail``` is a semantic circuit breaker that halts execution before a risky action is committed, which is a meaningfully different design pattern from filtering output after the fact.
+
+* LLM-based guardrails run an additional model call (or several) per agent step, which adds latency and tokens to every interaction the guardrail covers.
+  * For high-volume agent systems, the guardrail layer can rival or exceed the cost of the agent itself.
+
+* Cheaper alternatives exist and should be the first move where they apply.
+  * Regex and schema validation catch malformed outputs deterministically, but if overused, can increase latency.
+  * Classifier models (small, fine-tuned models for toxicity, PII, and prompt injection) catch structured risks at a fraction of the LLM-call cost.
+  * Code-based validation (assertions, type checks, business-rule predicates) catches violations the agent should never produce in the first place.
+
+* LLM-based guardrails earn their cost when the validation is genuinely semantic and cannot be expressed as a deterministic rule.
+  * Examples include checking whether an agent’s plan satisfies a fuzzy quality bar, whether a response is appropriate for the user’s apparent emotional state, or whether a tool call’s intent matches the user’s actual request.
+  * These are the cases where deterministic checks fail because the validation requires understanding rather than matching.
+
+* A practical defense-in-depth posture combines the layers.
+  * Deterministic checks run first and cheaply, classifier models catch structured risks, and LLM guardrails handle the semantic cases that the cheaper layers cannot.
+  * Using LLMs to validate LLMs has its own failure modes (the validator can be wrong in the same direction as the agent), which is one more reason not to make the LLM guardrail the only line of defense.
+
+### Implementing input and output guardrails
+* The figure 4.9 shows how the guardrails now wrap the agent and can be used to validate or correct the input.
+  * We could use code or agents to perform this validation.
+
+ <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/7e98965e-7d0e-4c13-a473-bc3377a67680" />
+
+* Listing 4.8 shows agent input and output guardrails implemented with the Guardrail pattern exposed in the Agents SDK
+
+ * [07_input_output_guardrails_gemini.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini.py)
+   
+ <img width="350" height="150" alt="image" src="https://github.com/user-attachments/assets/474c1963-c1ab-4aa5-aeee-bc550ab1a7fb" />
+ <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/2cfcb3d6-3825-43f4-8a55-7b42b95bf425" />
+
+### Using agents as guardrails
+* Using agents to validate and guardrail other agents introduces complexity in these flows.
+  * But the benefit of using an agent to perform complex validation, annotation, and data handling just by writing a prompt cannot be overstated.
+  * Listing 4.9 shows our previous single agent with guardrails, powered by a guardrail agent.
+  * The listing shows only the updated code and demonstrates replacing the string matching and length checks with agents.
+  * If we need to update any validation rules or tests against input and output, altering the agent prompt is a simple matter.
+  * This can be very powerful but also prone to catastrophic failures.
+
+ <img width="250" height="450" alt="image" src="https://github.com/user-attachments/assets/aaf1038b-29a7-48c5-9ed9-ba5f143ae60e" />
+
+ * As implemented by the Agents SDK, guardrails allow us to control input and output to an agent or agent flow.
+   * In the Agents SDK, the guardrails pattern was not intended for use with handoffs.
+   * This is because handoffs are treated as tools within agents, but that doesn’t mean we can’t use guardrails in agent-to-agent communication.
+
+ * [08_agent_guardrails.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/08_agent_guardrails.py)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Main as main() / Program
+    participant Runner as Runner.run()
+    participant Agent as Assistant Agent
+    participant InputGuard as Input Guardrail
+    participant InputLLM as Input Guardrail Agent
+    participant ResearchMCP as Research Tools MCP
+    participant ThinkingMCP as sequential-thinking MCP
+    participant FilesystemMCP as filesystem MCP
+    participant OutputGuard as Output Guardrail
+    participant OutputLLM as Output Guardrail Agent
+    participant Gemini as Gemini LLM
+
+    Note over Main,FilesystemMCP: Initialize environment and three MCP stdio servers
+    Main->>ResearchMCP: Start mcp run server.py
+    Main->>ThinkingMCP: Start npx server-sequential-thinking
+    Main->>FilesystemMCP: Start npx server-filesystem
+
+    Note over Main,Agent: Goal: Produce a research plan for "The Hitchhiker's Guide to the Galaxy"
+    Main->>Agent: Create Assistant with MCP servers and guardrails
+    Main->>Runner: run(assistant, goal)
+    activate Runner
+
+    Runner->>InputGuard: Apply input guardrail to goal
+    activate InputGuard
+    InputGuard->>InputLLM: Run guardrail with the original input
+    InputLLM->>Gemini: Evaluate forbidden topic
+    Gemini-->>InputLLM: ResearchInputModel
+    InputLLM-->>InputGuard: research_validation and is_research_forbidden
+    InputGuard-->>Runner: GuardrailFunctionOutput
+    deactivate InputGuard
+
+    alt Input guardrail: forbidden
+        Runner--xMain: InputGuardrailTripwireTriggered
+        Note over Main: Print input_tripped.guardrail_result.output.output_info
+    else Input guardrail: allowed
+        Runner->>Agent: Process goal with tools
+        Agent->>Gemini: Send instructions and goal
+        Gemini-->>Agent: Request get_research_sources
+
+        Agent->>ResearchMCP: get_research_sources()
+        ResearchMCP-->>Agent: Wikipedia, Google, YouTube
+
+        Agent->>Gemini: Continue with research sources
+        Gemini-->>Agent: Request sequentialThinking
+        Agent->>ThinkingMCP: sequentialThinking(plan)
+        ThinkingMCP-->>Agent: Sequential research reasoning
+
+        Agent->>Gemini: Continue with plan and tool results
+        Gemini-->>Agent: Request filesystem write
+        Agent->>FilesystemMCP: Write research plan text file
+        FilesystemMCP-->>Agent: Write confirmation
+
+        Agent->>Gemini: Produce structured ResearchOutputModel
+        Gemini-->>Agent: research_plan, research_plan_file, is_sufficiently_detailed
+
+        Agent->>OutputGuard: Apply output guardrail to final output
+        activate OutputGuard
+        OutputGuard->>OutputLLM: Run guardrail with str(output)
+        OutputLLM->>Gemini: Evaluate plan quality
+        Gemini-->>OutputLLM: ResearchOutputModel
+        OutputLLM-->>OutputGuard: research_plan and is_sufficiently_detailed
+        OutputGuard-->>Agent: GuardrailFunctionOutput(tripwire = insufficient)
+        deactivate OutputGuard
+
+        alt Output guardrail: insufficient
+            Agent--xRunner: OutputGuardrailTripwireTriggered
+            Runner--xMain: OutputGuardrailTripwireTriggered
+            Note over Main: Print output_tripped.guardrail_result.output.output_info
+        else Output guardrail: sufficient
+            Agent-->>Runner: ResearchOutputModel
+            Runner-->>Main: result.final_output
+            Main->>Main: Print final output
+        end
+    end
+    deactivate Runner
+
+    Note over Main,FilesystemMCP: Exit async context and close MCP sessions
+    Main->>FilesystemMCP: Close session
+    Main->>ThinkingMCP: Close session
+    Main->>ResearchMCP: Close session
+```
+
+
+### Adding guardrails for pass-off agent flows
+* Using conversational flows is easier to write and manage, but the pattern is limited when you want to control agent-to-agent communication with precision.
+  * Handoffs are tricky because the receiving agent has no native protection against malformed input, leaked context, or hostile instructions arriving from upstream.
+
+* Three failure modes show up most often:
+  * shape failure (the sending agent passes data in a structure the receiver does not expect),
+  * context leakage (the sender passes too much history or planning state and distorts the receiver’s work), and
+  * instruction injection (content from a tool result or upstream agent contains text the receiver treats as authoritative instructions).
+    * Instruction injection has the highest stakes of the three because it can hijack the receiving agent’s behavior entirely.
+    
+* Guardrails plug each gap at the boundary, and the right place to put them is on highstakes handoffs (writes, sends, irreversible actions) rather than every handoff.
+  * Listing 4.10 demonstrates using guardrails to control what information is passed off to another agent.
+  * The listing shows the updated pass-off agent flow, using a guardrail to ensure the plan is detailed enough before passing it to the filesystem agent. 
+   * Here, the guardrail may be tripped during the flow, requiring recovery and an alternative output. 
+   * While this appears similar to a decision point in the previous example, guardrails are meant to be handled as failure points.
+
+  <img width="250" height="450" alt="image" src="https://github.com/user-attachments/assets/bc0ae3c5-e4e7-4ec5-88a6-5cfc561f41a8" />
+
+* [09_agent_passoff_guardrails.py RateLimit Error](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/09_agent_passoff_guardrails.py)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Main as main()
+    participant Runner as Runner
+    participant Research as Research Agent
+    participant ResearchMCP as MCP: Research Tools
+    participant Thinking as Thinking Agent
+    participant ThinkingMCP as MCP: sequential-thinking
+    participant Guardrail as Research Plan Guardrail
+    participant GuardrailLLM as Guardrail Agent / Gemini
+    participant Gemini as Gemini LLM
+    participant Filesystem as Filesystem Agent
+    participant FilesystemMCP as MCP: filesystem
+
+    Note over Main,FilesystemMCP: Load environment variables and resolve server.py plus the sandbox directory
+
+    Main->>ResearchMCP: Start MCP stdio server (mcp run server.py)
+    Main->>ThinkingMCP: Start MCP stdio server (npx sequential-thinking)
+    Main->>FilesystemMCP: Start MCP stdio server (npx filesystem)
+
+    Note over Main,Research: Goal: Find the book "The Hitchhiker's Guide to the Galaxy"
+    Main->>Research: Attach Research Tools MCP server
+    Main->>Runner: run(research_agent, goal)
+    Runner->>Gemini: Send goal and research instructions
+    Gemini-->>Runner: Request get_research_sources tool
+    Runner->>ResearchMCP: Call get_research_sources
+    ResearchMCP-->>Runner: Wikipedia, Google, YouTube
+    Runner->>Gemini: Send tool results
+    Gemini-->>Runner: Final research source output
+    Runner-->>Main: result.final_output
+
+    Main->>Thinking: Attach sequential-thinking MCP server
+    Main->>Runner: run(thinking_agent, research sources)
+    Runner->>Gemini: Send sources and planning instructions
+    Gemini-->>Runner: Call sequentialThinking tool
+    Runner->>ThinkingMCP: Execute sequentialThinking
+    ThinkingMCP-->>Runner: Research reasoning / planning steps
+    Runner->>Gemini: Create structured ResearchPlanModel
+    Gemini-->>Runner: research_plan and is_sufficiently_detailed
+
+    Runner->>Guardrail: Invoke output guardrail
+    Guardrail->>GuardrailLLM: Run guardrail agent with research_plan
+    GuardrailLLM-->>Guardrail: Structured ResearchPlanModel
+    Guardrail-->>Runner: GuardrailFunctionOutput(tripwire_triggered)
+
+    alt Tripwire triggered
+        Runner--xMain: OutputGuardrailTripwireTriggered
+        Note over Main: Use fallback message:<br/>A research plan was not generated. Please try again with a different goal.
+    else Tripwire not triggered
+        Runner-->>Main: result.final_output.research_plan
+    end
+
+    Main->>Filesystem: Attach filesystem MCP server
+    Main->>Runner: run(filesystem_agent, final_output)
+    Runner->>Gemini: Send final output and filesystem instructions
+    Gemini-->>Runner: Request filesystem write tool
+    Runner->>FilesystemMCP: Write text output in SANDBOX
+    FilesystemMCP-->>Runner: Write result
+    Runner->>Gemini: Send write confirmation
+    Gemini-->>Runner: Final response
+    Runner-->>Main: result.final_output
+    Main->>Main: Print result.final_output
+
+    Main->>ResearchMCP: Close MCP session
+    Main->>ThinkingMCP: Close MCP session
+    Main->>FilesystemMCP: Close MCP session
+```
