@@ -13,10 +13,7 @@ sequenceDiagram
     App->>Gemini: Create AsyncOpenAI Gemini client
     App->>ResearchTools: Start MCP server,  sequential-thinking MCP server, filesystem MCP server
 
-    App->>Assistant: Create Agent with instructions
-    App->>Assistant: Attach ResearchTools, Sequential Thinking, and Filesystem MCP servers
-    App->>Assistant: Configure ResearchOutputModel
-    App->>Assistant: Configure input and output guardrails
+    App->>Assistant: Create Agent with instructions. Attach 3 MCP servers, Configure ResearchOutputModel, input and output guardrails
 
     App->>Assistant: Runner.run(goal)
     Assistant->>InputGuard: Check goal
