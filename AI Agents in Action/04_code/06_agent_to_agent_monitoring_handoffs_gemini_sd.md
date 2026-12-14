@@ -11,7 +11,6 @@ sequenceDiagram
     participant FS as Filesystem MCP
 
     App->>Gemini: Create AsyncOpenAI Gemini client
-    App->>Gemini: Configure gemini-3.8-flash model
     App->>ResearchTools: Start MCP server
     App->>Sequential: Start sequential-thinking MCP server
     App->>FS: Start filesystem MCP server
