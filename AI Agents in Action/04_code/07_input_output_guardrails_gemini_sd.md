@@ -11,10 +11,7 @@ sequenceDiagram
     participant OutputGuard as Output Guardrail
 
     App->>Gemini: Create AsyncOpenAI Gemini client
-    App->>Gemini: Configure gemini-3.8-flash model
-    App->>ResearchTools: Start MCP server
-    App->>Sequential: Start sequential-thinking MCP server
-    App->>FS: Start filesystem MCP server
+    App->>ResearchTools: Start MCP server,  sequential-thinking MCP server, filesystem MCP server
 
     App->>Assistant: Create Agent with instructions
     App->>Assistant: Attach ResearchTools, Sequential Thinking, and Filesystem MCP servers
