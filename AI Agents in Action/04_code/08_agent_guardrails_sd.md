@@ -14,10 +14,7 @@ sequenceDiagram
     participant Gemini as Gemini LLM
 
     Note over Main,FilesystemMCP: Initialize environment and three MCP stdio servers
-    Main->>ResearchMCP: Start mcp run server.py
-    Main->>ThinkingMCP: Start npx server-sequential-thinking
-    Main->>FilesystemMCP: Start npx server-filesystem
-
+   
     Note over Main,Agent: Goal: Produce a research plan for "The Hitchhiker's Guide to the Galaxy"
     Main->>Agent: Create Assistant with MCP servers and guardrails
     Main->>Runner: run(assistant, goal)
