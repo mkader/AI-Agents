@@ -15,10 +15,6 @@ sequenceDiagram
 
     Note over Main,FilesystemMCP: Load environment variables and resolve server.py plus the sandbox directory
 
-    Main->>ResearchMCP: Start MCP stdio server (mcp run server.py)
-    Main->>ThinkingMCP: Start MCP stdio server (npx sequential-thinking)
-    Main->>FilesystemMCP: Start MCP stdio server (npx filesystem)
-
     Note over Main,Research: Goal: Find the book "The Hitchhiker's Guide to the Galaxy"
     Main->>Research: Attach Research Tools MCP server
     Main->>Runner: run(research_agent, goal)
