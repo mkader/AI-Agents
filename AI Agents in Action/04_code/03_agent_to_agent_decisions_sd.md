@@ -11,7 +11,6 @@ sequenceDiagram
     participant Filesystem as Filesystem Agent
     participant FilesystemMCP as MCP: filesystem
 
-    Note over Main,Azure: Load environment and configure Azure OpenAI before main starts
     Main->>Research: Create agent with structured output and Azure model
     Main->>Thinking: Create agent with Azure model
     Main->>Filesystem: Create agent with Azure model
