@@ -30,9 +30,8 @@ sequenceDiagram
         Runner->>Azure: Send tool results
     end
     Azure-->>Runner: Structured ResearchSourcesModel output
-    Runner-->>Main: result.final_output
+    Runner-->>Main: result.final_output.research_sources
     deactivate Runner
-    Main->>Main: Extract research_sources
 
     alt research_sources is non-empty
         Main->>Thinking: Assign sequential-thinking MCP server
