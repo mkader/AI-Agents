@@ -200,44 +200,8 @@ The distinction from parallel flow look similar in a diagram and behave differen
   <img width="650" height="350" alt="image" src="https://github.com/user-attachments/assets/cd8997c8-7374-4312-8002-982233558d02" />
 
  * [01_single_agent_multiple_mcp.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/01_single_agent_multiple_mcp.py)
-   
- ```mermaid
- sequenceDiagram
-     autonumber
-     participant Main as agent.py / main()
-     participant Runner as Agents SDK Runner
-     participant Azure as Azure OpenAI
-     participant ResearchMCP as Research Tools MCP
-     participant ThinkingMCP as Sequential Thinking MCP
-     participant FilesystemMCP as Filesystem MCP
+ * [01_single_agent_multiple_mcp_sd.md Sequence Diagram](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/01_single_agent_multiple_mcp_sd.md)  
  
-     Main->>ResearchMCP: Start server.py via mcp run
-     Main->>ThinkingMCP: Start sequential-thinking via npx
-     Main->>FilesystemMCP: Start filesystem via npx (SANDBOX)
-     Main->>Main: Create one Assistant with instructions,<br/>Azure model, and all three MCP servers
- 
-     Main->>Runner: Runner.run(Assistant, research goal)
-     loop Model-driven tool calls following Assistant instructions
-         Runner->>Azure: Send goal, instructions, and available tools
-         alt Research step
-             Azure-->>Runner: Request research tool
-             Runner->>ResearchMCP: Execute research tool
-             ResearchMCP-->>Runner: Research result
-         else Planning step
-             Azure-->>Runner: Request sequential-thinking tool
-             Runner->>ThinkingMCP: Plan research
-             ThinkingMCP-->>Runner: Planning result
-         else Write plan step
-             Azure-->>Runner: Request filesystem tool
-             Runner->>FilesystemMCP: Write plan as a text file in SANDBOX
-             FilesystemMCP-->>Runner: File operation result
-         end
-     end
-     Azure-->>Runner: Final response
-     Runner-->>Main: result.final_output
-     Main->>Main: Print final response
- ```
-
 ### Building an agent-to-agent flow
 * Agent-to-agent flows are similar to prompt chaining, where the output of one prompt is chained to the next.
   * The difference between prompts and agents is that agents can make decisions through tool use.
@@ -253,57 +217,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
  <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/cad175df-5c4f-4c6c-8e79-93722edab547" />
 
  * [02_agent_to_agent_workflow.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow.py)
-
- ```mermaid
- sequenceDiagram
-     autonumber
-     participant Main as agent.py / main()
-     participant Research as Research Agent
-     participant Thinking as Thinking Agent
-     participant Filesystem as Filesystem Agent
-     participant Azure as Azure OpenAI
-     participant ResearchMCP as Research Tools MCP
-     participant ThinkingMCP as Sequential Thinking MCP
-     participant FilesystemMCP as Filesystem MCP
- 
-     Main->>ResearchMCP: Start server.py via mcp run
-     Main->>ThinkingMCP: Start sequential-thinking via npx
-     Main->>FilesystemMCP: Start filesystem via npx (SANDBOX)
-     Main->>Main: Create agents and connect MCP servers
-     Main->>Research: Runner.run(goal)
-     Research->>Azure: Generate response using research instructions
-     Azure-->>Research: Response or tool request
-     opt Research tool requested
-         Research->>ResearchMCP: Execute requested tool
-         ResearchMCP-->>Research: Tool result
-         Research->>Azure: Continue with tool result
-         Azure-->>Research: Final research output
-     end
-     Research-->>Main: result.final_output
- 
-     Main->>Thinking: Runner.run(research output)
-     Thinking->>Azure: Generate response using planning instructions
-     Azure-->>Thinking: Response or tool request
-     opt Sequential-thinking tool requested
-         Thinking->>ThinkingMCP: Execute requested tool
-         ThinkingMCP-->>Thinking: Tool result
-         Thinking->>Azure: Continue with tool result
-         Azure-->>Thinking: Final plan
-     end
-     Thinking-->>Main: result.final_output
- 
-     Main->>Filesystem: Runner.run(plan)
-     Filesystem->>Azure: Generate response using file-writing instructions
-     Azure-->>Filesystem: Response or tool request
-     opt Filesystem tool requested
-         Filesystem->>FilesystemMCP: Write research plan in SANDBOX
-         FilesystemMCP-->>Filesystem: Tool result
-         Filesystem->>Azure: Continue with tool result
-         Azure-->>Filesystem: Final response
-     end
-     Filesystem-->>Main: result.final_output
-     Main->>Main: Print final response
- ```
+ * [02_agent_to_agent_workflow_sd.md Sequence Diagram](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow_sd.md)
 
 ### Agency and decision-making in agent flows
 * Figure 4.6 shows an example of an agent flow with an external decision point implemented in code.
@@ -338,80 +252,8 @@ The distinction from parallel flow look similar in a diagram and behave differen
     <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/2179aa09-4b60-4031-be05-a7c9dd40e1eb" />
 
 * [03_agent_to_agent_decisions.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py)
-    
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Main as main
-    participant Runner as Runner
-    participant Research as Research Agent
-    participant Azure as Azure OpenAI
-    participant ResearchMCP as MCP: Research Tools
-    participant Thinking as Thinking Agent
-    participant ThinkingMCP as MCP: sequential-thinking
-    participant Filesystem as Filesystem Agent
-    participant FilesystemMCP as MCP: filesystem
-
-    Note over Main,Azure: Load environment and configure Azure OpenAI before main starts
-    Main->>Research: Create agent with structured output and Azure model
-    Main->>Thinking: Create agent with Azure model
-    Main->>Filesystem: Create agent with Azure model
-    Main->>ResearchMCP: Start configured research stdio server
-    Main->>ThinkingMCP: Start sequential-thinking server
-    Main->>FilesystemMCP: Start filesystem server with SANDBOX as root
-
-    Note over Main,Research: Goal: Produce a research plan to find "The Hitchhiker's Guide to the Galaxy"
-    Main->>Research: Assign Research Tools MCP server
-    Main->>Runner: run(research_agent, goal)
-    activate Runner
-    Runner->>Azure: Send goal and research instructions
-    opt Research Agent requests MCP tools
-        Azure-->>Runner: Request tool calls
-        Runner->>ResearchMCP: Execute requested tool calls
-        ResearchMCP-->>Runner: Return tool results
-        Runner->>Azure: Send tool results
-    end
-    Azure-->>Runner: Structured ResearchSourcesModel output
-    Runner-->>Main: result.final_output
-    deactivate Runner
-    Main->>Main: Extract research_sources
-
-    alt research_sources is non-empty
-        Main->>Thinking: Assign sequential-thinking MCP server
-        Main->>Runner: Run Thinking Agent with sources and goal
-        activate Runner
-        Runner->>Azure: Send sources and planning instructions
-        opt Thinking Agent requests MCP tools
-            Azure-->>Runner: Request tool calls
-            Runner->>ThinkingMCP: Execute requested tool calls
-            ThinkingMCP-->>Runner: Return tool results
-            Runner->>Azure: Send tool results
-        end
-        Azure-->>Runner: Final research plan
-        Runner-->>Main: result.final_output
-        deactivate Runner
-    else research_sources is empty
-        Main->>Main: Set "No research sources found and no plan was created."
-    end
-
-    Main->>Filesystem: Assign filesystem MCP server
-    Main->>Runner: Run Filesystem Agent with plan and goal
-    activate Runner
-    Runner->>Azure: Send plan and filesystem instructions
-    opt Filesystem Agent requests MCP tools
-        Azure-->>Runner: Request tool calls
-        Runner->>FilesystemMCP: Execute requested tool calls
-        FilesystemMCP-->>Runner: Return tool results
-        Runner->>Azure: Send tool results
-    end
-    Azure-->>Runner: Final response
-    Runner-->>Main: result.final_output
-    deactivate Runner
-    Main->>Main: Print result.final_output
-
-    Note over Main,FilesystemMCP: Exit async context and close all three MCP sessions
-```
-
+* [03_agent_to_agent_decisions_sd.md SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions_sd.md)
+  
 ## Understanding handoffs in agent flows
 * As we saw in the last section’s code example, managing the data flow between agents and external code requires strict adherence to typing and formatting.
   * How you implement typing and formatting varies based on the communication flow you want for your agent’s channel.
@@ -438,55 +280,7 @@ sequenceDiagram
    * Fortunately, we have a few ways to visualize agent flows.
 
  * [04_agent_to_agent_handoffs.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs.py)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as agent.py
-    participant Azure as Azure OpenAI
-    participant Research as Research Agent
-    participant ResearchTools as Research Tools MCP
-    participant Thinking as Thinking Agent
-    participant Sequential as Sequential Thinking MCP
-    participant Filesystem as Filesystem Agent
-    participant FS as Filesystem MCP
-
-    App->>Azure: Create AsyncAzureOpenAI client
-    App->>ResearchTools: Start MCP server
-    App->>Sequential: Start sequential-thinking MCP server
-    App->>FS: Start filesystem MCP server
-
-    App->>Research: Create agent and Azure model
-    App->>Thinking: Create agent and Azure model
-    App->>Filesystem: Create agent and Azure model
-
-    App->>Research: Attach research MCP server
-    App->>Research: Configure handoff to Thinking Agent
-    App->>Thinking: Attach sequential-thinking MCP server
-    App->>Thinking: Configure handoff to Filesystem Agent
-    App->>Filesystem: Attach filesystem MCP server
-
-    App->>Research: Runner.run(goal, max_turns=25)
-    Research->>Azure: Request research response
-    Azure-->>Research: Generated research-source result
-    Research->>ResearchTools: get_research_sources()
-    ResearchTools-->>Research: [Wikipedia, Google, YouTube]
-
-    Research->>Thinking: Hand off ResearchSourcesModel
-    Thinking->>Azure: Request research-plan response
-    Azure-->>Thinking: Generated planning response
-    Thinking->>Sequential: sequentialThinking(tool)
-    Sequential-->>Thinking: Research plan
-
-    Thinking->>Filesystem: Hand off research plan
-    Filesystem->>Azure: Request filesystem operation
-    Azure-->>Filesystem: Generated response
-    Filesystem->>FS: Write output text file
-    FS-->>Filesystem: Write result
-
-    Filesystem-->>App: Return final output
-```
-
+ * [04_agent_to_agent_handoffs_sd.md SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs_sd.md)
 
 ### Visualizing agent flows
 * There are a few built-in benefits to using the handoff pattern with OpenAI built-in traces.
@@ -512,59 +306,7 @@ sequenceDiagram
  <img width="450" height="300" alt="image" src="https://github.com/user-attachments/assets/3d8354fc-0895-48ec-9b6d-b7ae7295a42c" />
 
 * [06_agent_to_agent_monitoring_handoffs_gemini.py Used Gemini Model](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini.py)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as agent.py
-    participant Gemini as Gemini API
-    participant Research as Research Agent
-    participant ResearchTools as Research Tools MCP
-    participant Thinking as Thinking Agent
-    participant Sequential as Sequential Thinking MCP
-    participant Filesystem as Filesystem Agent
-    participant FS as Filesystem MCP
-
-    App->>Gemini: Create AsyncOpenAI Gemini client
-    App->>Gemini: Configure gemini-3.8-flash model
-    App->>ResearchTools: Start MCP server
-    App->>Sequential: Start sequential-thinking MCP server
-    App->>FS: Start filesystem MCP server
-
-    App->>Research: Create Research Agent
-    App->>Thinking: Create Thinking Agent
-    App->>Filesystem: Create Filesystem Agent
-
-    App->>Research: Attach research MCP server
-    App->>App: Create handoff callback research_handoff()
-    App->>Research: Configure handoff to Thinking Agent with ResearchSourcesModel
-    App->>Thinking: Attach sequential-thinking MCP server
-    App->>Thinking: Configure handoff to Filesystem Agent
-    App->>Filesystem: Attach filesystem MCP server
-
-    App->>Research: Runner.run(goal, max_turns=25)
-    Research->>Gemini: Send goal and agent instructions
-    Gemini-->>Research: Generated response
-    Research->>ResearchTools: get_research_sources()
-    ResearchTools-->>Research: [Wikipedia, Google, YouTube]
-    Research-->>Research: Build ResearchSourcesModel
-
-    Research->>App: Invoke research_handoff(ctx, sources)
-    App-->>App: Print Thinking agent called with sources
-    Research->>Thinking: Handoff with research sources
-    Thinking->>Gemini: Send sources and planning instructions
-    Gemini-->>Thinking: Generated planning response
-    Thinking->>Sequential: sequentialThinking
-    Sequential-->>Thinking: Research plan
-
-    Thinking->>Filesystem: Handoff research plan
-    Filesystem->>Gemini: Send filesystem instructions
-    Gemini-->>Filesystem: Generated response
-    Filesystem->>FS: Write output text file
-    FS-->>Filesystem: Write result
-
-    Filesystem-->>App: Return final output
-```
+* [06_agent_to_agent_monitoring_handoffs_gemini_sd.md SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini_sd.md)
 
 * Using the callback function, we can see the data as it passes from agent to agent.
   * Additionally, we could process the data further and execute other agent workflows at the handoff point.
@@ -604,66 +346,7 @@ sequenceDiagram
  <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/2cfcb3d6-3825-43f4-8a55-7b42b95bf425" />
 
 * [07_input_output_guardrails_gemini.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini.py)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as agent.py
-    participant Assistant as Assistant Agent
-    participant InputGuard as Input Guardrail
-    participant Gemini as Gemini API
-    participant ResearchTools as Research Tools MCP
-    participant Sequential as Sequential Thinking MCP
-    participant FS as Filesystem MCP
-    participant OutputGuard as Output Guardrail
-
-    App->>Gemini: Create AsyncOpenAI Gemini client
-    App->>Gemini: Configure gemini-3.8-flash model
-    App->>ResearchTools: Start MCP server
-    App->>Sequential: Start sequential-thinking MCP server
-    App->>FS: Start filesystem MCP server
-
-    App->>Assistant: Create Agent with instructions
-    App->>Assistant: Attach ResearchTools, Sequential Thinking, and Filesystem MCP servers
-    App->>Assistant: Configure ResearchOutputModel
-    App->>Assistant: Configure input and output guardrails
-
-    App->>Assistant: Runner.run(goal)
-    Assistant->>InputGuard: Check goal
-    InputGuard->>InputGuard: Search for forbidden title
-    alt Forbidden title found
-        InputGuard-->>Assistant: tripwire_triggered=true
-        Assistant-->>App: InputGuardrailTripwireTriggered
-        App-->>App: Print guardrail message
-    else Forbidden title not found
-        InputGuard-->>Assistant: tripwire_triggered=false
-        Assistant->>Gemini: Send instructions and allowed goal
-        Gemini-->>Assistant: Generated response
-
-        Assistant->>ResearchTools: get_research_sources()
-        ResearchTools-->>Assistant: [Wikipedia, Google, YouTube]
-
-        Assistant->>Sequential: sequentialThinking
-        Sequential-->>Assistant: Research plan
-
-        Assistant->>FS: Write research plan text file
-        FS-->>Assistant: research_plan_file path
-
-        Assistant->>OutputGuard: Validate ResearchOutputModel
-        OutputGuard->>OutputGuard: Check research_plan length >= 100
-        alt Plan is shorter than 100 characters
-            OutputGuard-->>Assistant: tripwire_triggered=true
-            Assistant-->>App: OutputGuardrailTripwireTriggered
-            App-->>App: Print plan length and guardrail message
-        else Plan is sufficient
-            OutputGuard-->>Assistant: tripwire_triggered=false
-            Assistant-->>App: Final ResearchOutputModel
-            App-->>App: Print result
-        end
-    end
-
-    App-->>App: Print Done for output guardrail path
-```
+* [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini_sd.md)
 
 ### Using agents as guardrails
 * Using agents to validate and guardrail other agents introduces complexity in these flows.
@@ -680,92 +363,7 @@ sequenceDiagram
    * This is because handoffs are treated as tools within agents, but that doesn’t mean we can’t use guardrails in agent-to-agent communication.
 
  * [08_agent_guardrails.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/08_agent_guardrails.py)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Main as main() / Program
-    participant Runner as Runner.run()
-    participant Agent as Assistant Agent
-    participant InputGuard as Input Guardrail
-    participant InputLLM as Input Guardrail Agent
-    participant ResearchMCP as Research Tools MCP
-    participant ThinkingMCP as sequential-thinking MCP
-    participant FilesystemMCP as filesystem MCP
-    participant OutputGuard as Output Guardrail
-    participant OutputLLM as Output Guardrail Agent
-    participant Gemini as Gemini LLM
-
-    Note over Main,FilesystemMCP: Initialize environment and three MCP stdio servers
-    Main->>ResearchMCP: Start mcp run server.py
-    Main->>ThinkingMCP: Start npx server-sequential-thinking
-    Main->>FilesystemMCP: Start npx server-filesystem
-
-    Note over Main,Agent: Goal: Produce a research plan for "The Hitchhiker's Guide to the Galaxy"
-    Main->>Agent: Create Assistant with MCP servers and guardrails
-    Main->>Runner: run(assistant, goal)
-    activate Runner
-
-    Runner->>InputGuard: Apply input guardrail to goal
-    activate InputGuard
-    InputGuard->>InputLLM: Run guardrail with the original input
-    InputLLM->>Gemini: Evaluate forbidden topic
-    Gemini-->>InputLLM: ResearchInputModel
-    InputLLM-->>InputGuard: research_validation and is_research_forbidden
-    InputGuard-->>Runner: GuardrailFunctionOutput
-    deactivate InputGuard
-
-    alt Input guardrail: forbidden
-        Runner--xMain: InputGuardrailTripwireTriggered
-        Note over Main: Print input_tripped.guardrail_result.output.output_info
-    else Input guardrail: allowed
-        Runner->>Agent: Process goal with tools
-        Agent->>Gemini: Send instructions and goal
-        Gemini-->>Agent: Request get_research_sources
-
-        Agent->>ResearchMCP: get_research_sources()
-        ResearchMCP-->>Agent: Wikipedia, Google, YouTube
-
-        Agent->>Gemini: Continue with research sources
-        Gemini-->>Agent: Request sequentialThinking
-        Agent->>ThinkingMCP: sequentialThinking(plan)
-        ThinkingMCP-->>Agent: Sequential research reasoning
-
-        Agent->>Gemini: Continue with plan and tool results
-        Gemini-->>Agent: Request filesystem write
-        Agent->>FilesystemMCP: Write research plan text file
-        FilesystemMCP-->>Agent: Write confirmation
-
-        Agent->>Gemini: Produce structured ResearchOutputModel
-        Gemini-->>Agent: research_plan, research_plan_file, is_sufficiently_detailed
-
-        Agent->>OutputGuard: Apply output guardrail to final output
-        activate OutputGuard
-        OutputGuard->>OutputLLM: Run guardrail with str(output)
-        OutputLLM->>Gemini: Evaluate plan quality
-        Gemini-->>OutputLLM: ResearchOutputModel
-        OutputLLM-->>OutputGuard: research_plan and is_sufficiently_detailed
-        OutputGuard-->>Agent: GuardrailFunctionOutput(tripwire = insufficient)
-        deactivate OutputGuard
-
-        alt Output guardrail: insufficient
-            Agent--xRunner: OutputGuardrailTripwireTriggered
-            Runner--xMain: OutputGuardrailTripwireTriggered
-            Note over Main: Print output_tripped.guardrail_result.output.output_info
-        else Output guardrail: sufficient
-            Agent-->>Runner: ResearchOutputModel
-            Runner-->>Main: result.final_output
-            Main->>Main: Print final output
-        end
-    end
-    deactivate Runner
-
-    Note over Main,FilesystemMCP: Exit async context and close MCP sessions
-    Main->>FilesystemMCP: Close session
-    Main->>ThinkingMCP: Close session
-    Main->>ResearchMCP: Close session
-```
-
+ * [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/08_agent_guardrails_sd.md)
 
 ### Adding guardrails for pass-off agent flows
 * Using conversational flows is easier to write and manage, but the pattern is limited when you want to control agent-to-agent communication with precision.
@@ -786,72 +384,9 @@ sequenceDiagram
   <img width="250" height="450" alt="image" src="https://github.com/user-attachments/assets/bc0ae3c5-e4e7-4ec5-88a6-5cfc561f41a8" />
 
 * [09_agent_passoff_guardrails.py RateLimit Error](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/09_agent_passoff_guardrails.py)
+* [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/09_agent_passoff_guardrails_sd.py)
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Main as main()
-    participant Runner as Runner
-    participant Research as Research Agent
-    participant ResearchMCP as MCP: Research Tools
-    participant Thinking as Thinking Agent
-    participant ThinkingMCP as MCP: sequential-thinking
-    participant Guardrail as Research Plan Guardrail
-    participant GuardrailLLM as Guardrail Agent / Gemini
-    participant Gemini as Gemini LLM
-    participant Filesystem as Filesystem Agent
-    participant FilesystemMCP as MCP: filesystem
+* In this example, if the research plan wasn’t detailed enough, we could just as easily loop back to the thinking agent and ask it to try again.
+  * The next listing shows a retry mechanism implemented to ensure the thinking agent always creates a detailed research plan.
 
-    Note over Main,FilesystemMCP: Load environment variables and resolve server.py plus the sandbox directory
-
-    Main->>ResearchMCP: Start MCP stdio server (mcp run server.py)
-    Main->>ThinkingMCP: Start MCP stdio server (npx sequential-thinking)
-    Main->>FilesystemMCP: Start MCP stdio server (npx filesystem)
-
-    Note over Main,Research: Goal: Find the book "The Hitchhiker's Guide to the Galaxy"
-    Main->>Research: Attach Research Tools MCP server
-    Main->>Runner: run(research_agent, goal)
-    Runner->>Gemini: Send goal and research instructions
-    Gemini-->>Runner: Request get_research_sources tool
-    Runner->>ResearchMCP: Call get_research_sources
-    ResearchMCP-->>Runner: Wikipedia, Google, YouTube
-    Runner->>Gemini: Send tool results
-    Gemini-->>Runner: Final research source output
-    Runner-->>Main: result.final_output
-
-    Main->>Thinking: Attach sequential-thinking MCP server
-    Main->>Runner: run(thinking_agent, research sources)
-    Runner->>Gemini: Send sources and planning instructions
-    Gemini-->>Runner: Call sequentialThinking tool
-    Runner->>ThinkingMCP: Execute sequentialThinking
-    ThinkingMCP-->>Runner: Research reasoning / planning steps
-    Runner->>Gemini: Create structured ResearchPlanModel
-    Gemini-->>Runner: research_plan and is_sufficiently_detailed
-
-    Runner->>Guardrail: Invoke output guardrail
-    Guardrail->>GuardrailLLM: Run guardrail agent with research_plan
-    GuardrailLLM-->>Guardrail: Structured ResearchPlanModel
-    Guardrail-->>Runner: GuardrailFunctionOutput(tripwire_triggered)
-
-    alt Tripwire triggered
-        Runner--xMain: OutputGuardrailTripwireTriggered
-        Note over Main: Use fallback message:<br/>A research plan was not generated. Please try again with a different goal.
-    else Tripwire not triggered
-        Runner-->>Main: result.final_output.research_plan
-    end
-
-    Main->>Filesystem: Attach filesystem MCP server
-    Main->>Runner: run(filesystem_agent, final_output)
-    Runner->>Gemini: Send final output and filesystem instructions
-    Gemini-->>Runner: Request filesystem write tool
-    Runner->>FilesystemMCP: Write text output in SANDBOX
-    FilesystemMCP-->>Runner: Write result
-    Runner->>Gemini: Send write confirmation
-    Gemini-->>Runner: Final response
-    Runner-->>Main: result.final_output
-    Main->>Main: Print result.final_output
-
-    Main->>ResearchMCP: Close MCP session
-    Main->>ThinkingMCP: Close MCP session
-    Main->>FilesystemMCP: Close MCP session
-```
+ <img width="400" height="400" alt="image" src="https://github.com/user-attachments/assets/29b22492-0c4d-45ae-b2fe-03025632ed52" />
