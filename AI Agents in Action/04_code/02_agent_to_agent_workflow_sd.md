@@ -48,3 +48,76 @@
      Filesystem-->>Main: result.final_output
      Main->>Main: Print final response
  ```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Main as main() (asyncio)
+    participant Runner as Agents SDK (Runner)
+    participant LLM as Azure OpenAI (AsyncAzureOpenAI)
+    participant ResearchSrv as MCP: Research Tools<br/>(mcp_server.py)
+    participant ThinkingSrv as MCP: sequential-thinking<br/>(npx)
+    participant FSSrv as MCP: filesystem<br/>(npx / SANDBOX)
+
+    %% Open all MCP servers
+    Main->>+ResearchSrv: initialize
+    ResearchSrv-->>Main: research_srv ready
+    Main->>+ThinkingSrv: initialize
+    ThinkingSrv-->>Main: thinking_srv ready
+    Main->>+FSSrv: initialize
+    FSSrv-->>Main: fs_srv ready
+
+    %% Stage 1: Research Agent
+    rect
+        Note over Main,ResearchSrv: Stage 1: Research Agent (research_agent.mcp_servers = [research_srv])
+        Main->>+Runner: Runner.run(research_agent, goal)
+        Runner->>ResearchSrv: list_tools()
+        ResearchSrv-->>Runner: research tool schemas
+        Runner->>LLM: Chat Completions (Research instructions + goal + research tools)
+        LLM-->>Runner: Tool call(s) -> Research Tools
+        Runner->>ResearchSrv: call_tool(...)
+        ResearchSrv-->>Runner: research sources
+        Runner->>LLM: Chat Completions (+ tool outputs)
+        LLM-->>Runner: final_output (research sources)
+        Runner-->>-Main: result (Stage 1)
+    end
+
+    %% Stage 2: Thinking Agent
+    rect
+        Note over Main,ThinkingSrv: Stage 2: Thinking Agent (thinking_agent.mcp_servers = [thinking_srv])
+        Main->>+Runner: Runner.run(thinking_agent, result.final_output)
+        Runner->>ThinkingSrv: list_tools()
+        ThinkingSrv-->>Runner: sequential-thinking tool schemas
+        Runner->>LLM: Chat Completions (Thinking instructions + Stage 1 output + thinking tools)
+        loop Planning Steps
+            LLM-->>Runner: Tool call -> sequentialthinking
+            Runner->>ThinkingSrv: call_tool(...)
+            ThinkingSrv-->>Runner: thought / step response
+            Runner->>LLM: Chat Completions (+ thought output)
+        end
+        LLM-->>Runner: final_output (research plan)
+        Runner-->>-Main: result (Stage 2)
+    end
+
+    %% Stage 3: Filesystem Agent
+    rect
+        Note over Main,FSSrv: Stage 3: Filesystem Agent (filesystem_agent.mcp_servers = [fs_srv])
+        Main->>+Runner: Runner.run(filesystem_agent, result.final_output)
+        Runner->>FSSrv: list_tools()
+        FSSrv-->>Runner: filesystem tool schemas
+        Runner->>LLM: Chat Completions (Filesystem instructions + Stage 2 plan + filesystem tools)
+        LLM-->>Runner: Tool call -> write file in SANDBOX
+        Runner->>FSSrv: call_tool(...)
+        FSSrv-->>Runner: file write confirmation
+        Runner->>LLM: Chat Completions (+ tool output)
+        LLM-->>Runner: final_output (completion summary)
+        Runner-->>-Main: result (Stage 3)
+    end
+
+    Note over Main: print(result.final_output)
+
+    %% Close all MCP servers
+    Main->>+FSSrv: __aexit__() -> close session & terminate
+    Main->>+ThinkingSrv: __aexit__() -> close session & terminate
+    Main->>+ResearchSrv: __aexit__() -> close session & terminate
+```
