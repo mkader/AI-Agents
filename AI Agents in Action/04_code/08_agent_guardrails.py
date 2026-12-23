@@ -28,15 +28,22 @@ azure_client = AsyncAzureOpenAI(
     api_version="2025-03-01-preview",
 )
 
+azure_llm_model = OpenAIChatCompletionsModel(
+    model="gpt-4.1",
+    openai_client=azure_client,
+)
+
 gemini_client = AsyncOpenAI(
     api_key=os.environ["GEMINI_API_KEY"],
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 
-llm_model = OpenAIChatCompletionsModel(
+gemini_llm_model = OpenAIChatCompletionsModel(
     model="gemini-3.8-flash",  # Or another Gemini model like "gemini-2.5-pro"
     openai_client=gemini_client,
 )
+
+llm_model = azure_llm_model #gemini_llm_model
 
 SANDBOX = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = Path(__file__).with_name("server.py").resolve()
