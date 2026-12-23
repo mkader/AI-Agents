@@ -4,7 +4,7 @@
   * A downstream agent or step then combines or synthesizes their outputs.
 
 * Multi-agent architectures are more potent than single-agent systems.
-  * If not employed effectively, though, multiple agents are often more costly, have increased latency, and are more unpredictable.
+  * Multiple agents are often more costly, have increased latency, and are more unpredictable.
   * With due diligence and by following best practices, multiagent architectures become easier to develop and maintain.
 
 * Figure 4.1 shows the flow, orchestration (hub-and-spoke), and collaboration architectures
@@ -30,15 +30,15 @@
     * An agent can have one without the other.
     * A planner agent might decide what to do without calling a tool, while a worker agent might execute tools without ever choosing what to execute next.
     * In agentic systems, control flows from agent to agent in sequential or parallel patterns, and the shape of that flow is one of the commitments an architecture makes.
-* Communication
-  * Imagine a team of four agents working on a research report.
-  * Should they all see each other’s intermediate notes, or should each one only see what the orchestrator hands them?
-  * Communication is the question of what context flows between agents and how.
-  * In collaborative patterns, agents share a common context so any of them can build on what the others have produced.
-  * In hierarchical patterns, communication is mediated and selective, with the orchestrator deciding what each subordinate sees.
-  * Open communication enables coordination at the cost of context bloat.
-  * Closed communication keeps each agent focused on the cost of redundant work.
-  * Neither is universally right; the architecture’s choice on this question shapes how the system feels in practice.
+  * Communication
+    * Imagine a team of four agents working on a research report.
+    * Should they all see each other’s intermediate notes, or should each one only see what the orchestrator hands them?
+    * Communication is the question of what context flows between agents and how.
+    * In collaborative patterns, agents share a common context so any of them can build on what the others have produced.
+    * In hierarchical patterns, communication is mediated and selective, with the orchestrator deciding what each subordinate sees.
+    * Open communication enables coordination at the cost of context bloat.
+    * Closed communication keeps each agent focused on the cost of redundant work.
+    * Neither is universally right; the architecture’s choice on this question shapes how the system feels in practice.
  
 * In the flow pattern, decision-making, control, and communication are executed in an assembly line, flowing from agent to agent.
   * In the orchestrator pattern, decisionmaking is centralized, and communication flows from the central agent, while control is passed from the hub to the worker as needed.
@@ -174,8 +174,8 @@ The distinction from parallel flow look similar in a diagram and behave differen
 ## Balancing agents with agentic flows
 ### Transforming agents to agent flows
 * Build your first system using a single agent.
-* But as we add functionality to an agent, it may require more tool use and complex instruction prompts.
-* When agents become overloaded, you will often need to break one agent into multiple agents.
+* Add functionality (more tool use and complex instruction prompts) to an agent.
+* When agents become overloaded, need to break one agent into multiple agents.
 * There may be various reasons for transforming a single agent into a flow of agents, including
   * Overload - too many tools, prompts),
   * Specialization -  Agents work better when highly focused on a specific task or goal),
@@ -185,14 +185,14 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
   <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/281c576e-6c48-4c6c-8bcf-fc7f4cdbbf29" />
 
-* Listing 4.1 shows the “before” view of the agent shown at the top of figure 4.4.
-  * Here, the agent consumes tools from multiple MCP servers and requires knowledge of how to use each one.
-  * You’ll notice in the code that the servers are created and wrapped in the same context.
-  * This allows all three servers to be cleaned up after the agent completes its goal.
+* Listing 4.1 Single Agent with Multiple MCP (above figure 4.5).
+  * the agent consumes tools from multiple MCP servers and requires knowledge of how to use each one.
+  * the servers are created and wrapped in the same context.
+  * This allows all 3 servers to be cleaned up after the agent completes its goal.
 
   <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/97e63db5-7753-4338-b97d-83ddaa8ec94c" />
 
-* Run the code in listing 4.1, and the agent will respond with the filename where the research plan was saved.
+* Run the code and the agent will respond with the filename where the research plan was saved.
   * A single agent loaded with 30 tools and 4,000 tokens of system prompt typically shows measurable drops in selection accuracy compared to the same agent with 8 tools and 1,500 tokens.
   * Each tool’s JSON schema and description gets sent on every LLM call, so a tool count of 30 might add 6,000 to 12,000 tokens of overhead per call before the user’s prompt is even processed.
   * At Claude Sonnet 4.6 input rates, that is roughly $0.02 to $0.04 per call in pure tool-description overhead, multiplied across every step of an agent loop.
@@ -276,6 +276,15 @@ The distinction from parallel flow look similar in a diagram and behave differen
    * It also means that understanding all the connections in a complex agentic system may be challenging.
    * Fortunately, we have a few ways to visualize agent flows.
 
+* max_turns=25 sets a safety ceiling on how many times Runner.run(...) can call the LLM during a single execution before aborting
+  * OpenAI Agents SDK, 1 turn = 1 invocation of the LLM (plus whatever tool executions or handoff that response triggers)
+  * Why 25 instead of the default?
+    * The SDK's default is 10 turns (DEFAULT_MAX_TURNS)
+    * In your 3-agent handoff chain, a typical run can easily brush past 10 turns: research_agent (1-2), thinking_agent (3-8+), filesystem_agent (9-11+)
+    * Setting max_turns=25 gives the multi-agent handoff chain enough headroom to finish.
+  * What happens if it hits turn 25 without finishing?
+    * If the 25th LLM call still requests a tool or handoff instead of producing a final answer, Runner.run immediately stops and raises agents.exceptions.MaxTurnsExceeded
+    
  * 04_agent_to_agent_handoffs.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs_sd.md)
 
 ### Visualizing agent flows
