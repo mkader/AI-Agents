@@ -10,9 +10,9 @@ from agents import (
     RunContextWrapper,
     Runner,
     output_guardrail,
+    OpenAIChatCompletionsModel
 )
 from agents.mcp import MCPServerStdio, MCPServerStdioParams
-from agents import OpenAIChatCompletionsModel
 from dotenv import load_dotenv
 from openai import AsyncAzureOpenAI, AsyncOpenAI
 
@@ -43,7 +43,7 @@ gemini_llm_model = OpenAIChatCompletionsModel(
 llm_model = azure_llm_model #gemini_llm_model
 
 SANDBOX = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = Path(__file__).with_name("server.py").resolve()
+SCRIPT = Path(__file__).with_name("mcp_server.py").resolve()
 
 class ResearchPlanModel(BaseModel):
     """Output model for the research plan."""
@@ -65,9 +65,7 @@ If it is not sufficiently detailed, flag it.
 )
 
 @output_guardrail
-async def research_plan_guardrail(
-    ctx: RunContextWrapper, agent: Agent, output: ResearchPlanModel
-) -> GuardrailFunctionOutput:
+async def research_plan_guardrail(ctx: RunContextWrapper, agent: Agent, output: ResearchPlanModel) -> GuardrailFunctionOutput:
     result = await Runner.run(research_plan_guardrail_agent, output.research_plan, context=ctx.context)
     return GuardrailFunctionOutput(
         output_info=result.final_output,
@@ -151,6 +149,7 @@ Never make up or invent any output.
         thinking_agent.mcp_servers = [thinking_srv]
         try:
             result = await Runner.run(thinking_agent, result.final_output)
+            print("result2:", result.final_output);
             final_output = result.final_output.research_plan
         except OutputGuardrailTripwireTriggered:
             final_output = "A research plan was not generated. Please try again with a different goal."
@@ -162,6 +161,11 @@ if __name__ == "__main__":
     asyncio.run(main())
 
 '''
+azure error
+    Running... Produce a research plan to find the book 'The Hitchhiker's Guide to the Galaxy'
+    A research plan was not generated. Please try again with a different goal.
+
+gemini error
     raise self._make_status_error_from_response(err.response) from None
-openai.RateLimitError: Error code: 429
+    openai.RateLimitError: Error code: 429
 '''
