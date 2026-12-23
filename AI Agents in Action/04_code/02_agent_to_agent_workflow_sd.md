@@ -9,10 +9,7 @@
      participant ResearchMCP as Research Tools MCP
      participant ThinkingMCP as Sequential Thinking MCP
      participant FilesystemMCP as Filesystem MCP
- 
-     Main->>ResearchMCP: Start server.py via mcp run
-     Main->>ThinkingMCP: Start sequential-thinking via npx
-     Main->>FilesystemMCP: Start filesystem via npx (SANDBOX)
+
      Main->>Main: Create agents and connect MCP servers
      Main->>Research: Runner.run(goal)
      Research->>Azure: Generate response using research instructions
