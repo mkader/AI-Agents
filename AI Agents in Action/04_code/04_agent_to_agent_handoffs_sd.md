@@ -10,15 +10,6 @@ sequenceDiagram
     participant Filesystem as Filesystem Agent
     participant FS as Filesystem MCP
 
-    App->>Azure: Create AsyncAzureOpenAI client
-    App->>ResearchTools: Start MCP server
-    App->>Sequential: Start sequential-thinking MCP server
-    App->>FS: Start filesystem MCP server
-
-    App->>Research: Create agent and Azure model
-    App->>Thinking: Create agent and Azure model
-    App->>Filesystem: Create agent and Azure model
-
     App->>Research: Attach research MCP server
     App->>Research: Configure handoff to Thinking Agent
     App->>Thinking: Attach sequential-thinking MCP server
