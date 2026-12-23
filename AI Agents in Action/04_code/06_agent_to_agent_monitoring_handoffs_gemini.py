@@ -18,6 +18,11 @@ azure_client = AsyncAzureOpenAI(
     api_version="2025-03-01-preview",
 )
 
+azure_llm_model = OpenAIChatCompletionsModel(
+    model="gpt-4.1",
+    openai_client=azure_client,
+)
+
 gemini_client = AsyncOpenAI(
     api_key=os.environ["GEMINI_API_KEY"],
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
@@ -28,8 +33,10 @@ gemini_llm_model = OpenAIChatCompletionsModel(
     openai_client=gemini_client,
 )
 
+llm_model = azure_llm_model #gemini_llm_model
+
 SANDBOX = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = Path(__file__).with_name("server.py").resolve()
+SCRIPT = Path(__file__).with_name("mcp_server.py").resolve()
 
 async def main():
     class ResearchSourcesModel(BaseModel):
@@ -73,7 +80,7 @@ Do not make up or invent any research sources.
 Always hand off to the thinking agent.
 """,    
         output_type=ResearchSourcesModel,
-        model = gemini_llm_model,
+        model = llm_model,
     )
 
     thinking_agent = Agent(
@@ -85,7 +92,7 @@ You will receive a list of research sources from the research agent.
 Use the sequentialThinking tool to create a research plan based on the sources.
 Always hand off to the filesystem agent.
 """,
-        model = gemini_llm_model, 
+        model = llm_model, 
     )
 
     filesystem_agent = Agent(
@@ -95,7 +102,7 @@ You are a filesystem assistant.
 Your role is to write the output as a text file.
 Never make up or invent any output.
 """,
-        model = gemini_llm_model,
+        model = llm_model,
     )
 
     async with (
