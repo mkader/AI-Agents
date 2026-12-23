@@ -199,8 +199,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
   <img width="650" height="350" alt="image" src="https://github.com/user-attachments/assets/cd8997c8-7374-4312-8002-982233558d02" />
 
- * [01_single_agent_multiple_mcp.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/01_single_agent_multiple_mcp.py)
- * [01_single_agent_multiple_mcp_sd.md Sequence Diagram](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/01_single_agent_multiple_mcp_sd.md)  
+ * 01_single_agent_multiple_mcp.py [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/01_single_agent_multiple_mcp.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/01_single_agent_multiple_mcp_sd.md)  
  
 ### Building an agent-to-agent flow
 * Agent-to-agent flows are similar to prompt chaining, where the output of one prompt is chained to the next.
@@ -216,8 +215,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
  
  <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/cad175df-5c4f-4c6c-8e79-93722edab547" />
 
- * [02_agent_to_agent_workflow.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow.py)
- * [02_agent_to_agent_workflow_sd.md Sequence Diagram](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow_sd.md)
+ * 02_agent_to_agent_workflow.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/02_agent_to_agent_workflow_sd.md)
 
 ### Agency and decision-making in agent flows
 * Figure 4.6 shows an example of an agent flow with an external decision point implemented in code.
@@ -251,8 +249,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
     <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/2179aa09-4b60-4031-be05-a7c9dd40e1eb" />
 
-* [03_agent_to_agent_decisions.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py)
-* [03_agent_to_agent_decisions_sd.md SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions_sd.md)
+* 03_agent_to_agent_decisions.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/03_agent_to_agent_decisions_sd.md)
   
 ## Understanding handoffs in agent flows
 * As we saw in the last section’s code example, managing the data flow between agents and external code requires strict adherence to typing and formatting.
@@ -279,8 +276,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
    * It also means that understanding all the connections in a complex agentic system may be challenging.
    * Fortunately, we have a few ways to visualize agent flows.
 
- * [04_agent_to_agent_handoffs.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs.py)
- * [04_agent_to_agent_handoffs_sd.md SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs_sd.md)
+ * 04_agent_to_agent_handoffs.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/04_agent_to_agent_handoffs_sd.md)
 
 ### Visualizing agent flows
 * There are a few built-in benefits to using the handoff pattern with OpenAI built-in traces.
@@ -293,7 +289,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
  <img width="450" height="450" alt="image" src="https://github.com/user-attachments/assets/75229c90-8369-48aa-a89b-272ff72680a6" />
   
-* [05_visualizing_agent_flows.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/05_visualizing_agent_flows.py)
+* 05_visualizing_agent_flows.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/05_visualizing_agent_flows.py)
 
   <img width="300" height="400" alt="image" src="https://github.com/user-attachments/assets/a82010aa-b069-4982-9c3e-9379f471dfed" />
 
@@ -305,8 +301,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
  <img width="450" height="300" alt="image" src="https://github.com/user-attachments/assets/3d8354fc-0895-48ec-9b6d-b7ae7295a42c" />
 
-* [06_agent_to_agent_monitoring_handoffs_gemini.py Used Gemini Model](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini.py)
-* [06_agent_to_agent_monitoring_handoffs_gemini_sd.md SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini_sd.md)
+* 06_agent_to_agent_monitoring_handoffs_gemini.py - [Code Used Gemini Model](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/06_agent_to_agent_monitoring_handoffs_gemini_sd.md)
 
 * Using the callback function, we can see the data as it passes from agent to agent.
   * Additionally, we could process the data further and execute other agent workflows at the handoff point.
@@ -345,8 +340,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
  <img width="350" height="150" alt="image" src="https://github.com/user-attachments/assets/474c1963-c1ab-4aa5-aeee-bc550ab1a7fb" />
  <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/2cfcb3d6-3825-43f4-8a55-7b42b95bf425" />
 
-* [07_input_output_guardrails_gemini.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini.py)
-* [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini_sd.md)
+* 07_input_output_guardrails_gemini.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/07_input_output_guardrails_gemini_sd.md)
 
 ### Using agents as guardrails
 * Using agents to validate and guardrail other agents introduces complexity in these flows.
@@ -362,8 +356,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
    * In the Agents SDK, the guardrails pattern was not intended for use with handoffs.
    * This is because handoffs are treated as tools within agents, but that doesn’t mean we can’t use guardrails in agent-to-agent communication.
 
- * [08_agent_guardrails.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/08_agent_guardrails.py)
- * [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/08_agent_guardrails_sd.md)
+ * 08_agent_guardrails.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/08_agent_guardrails.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/08_agent_guardrails_sd.md)
 
 ### Adding guardrails for pass-off agent flows
 * Using conversational flows is easier to write and manage, but the pattern is limited when you want to control agent-to-agent communication with precision.
@@ -383,8 +376,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
 
   <img width="250" height="450" alt="image" src="https://github.com/user-attachments/assets/bc0ae3c5-e4e7-4ec5-88a6-5cfc561f41a8" />
 
-* [09_agent_passoff_guardrails.py RateLimit Error](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/09_agent_passoff_guardrails.py)
-* [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/09_agent_passoff_guardrails_sd.py)
+* 09_agent_passoff_guardrails.py - [Code RateLimit Error](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/09_agent_passoff_guardrails.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/09_agent_passoff_guardrails_sd.py)
 
 * In this example, if the research plan wasn’t detailed enough, we could just as easily loop back to the thinking agent and ask it to try again.
   * The next listing shows a retry mechanism implemented to ensure the thinking agent always creates a detailed research plan.
