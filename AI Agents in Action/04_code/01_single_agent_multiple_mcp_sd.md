@@ -59,38 +59,38 @@ sequenceDiagram
     %% Tool Discovery
     par Discover MCP Tools
         Runner->>Research: list_tools()
-        Research-->>Runner: research tool schemas
+        Research-->>Runner: [get_research_sources] - research tool schemas
     and
         Runner->>Thinking: list_tools()
-        Thinking-->>Runner: sequential-thinking tool schemas
+        Thinking-->>Runner: [sequentialthinking] - sequential-thinking tool schemas
     and
         Runner->>FS: list_tools()
-        FS-->>Runner: filesystem tool schemas
+        FS-->>Runner: [write_file, read_file, ...] - filesystem tool schemas
     end
 
     %% Step 1: Research Tools
-    Runner->>LLM: Chat Completions (instructions + goal + all tool schemas)
-    LLM-->>Runner: Tool call(s) -> Research Tools
-    Runner->>Research: call_tool(...)
-    Research-->>Runner: research sources
+    Runner->>LLM: Chat Completions (instructions + goal + tool schemas)
+    LLM-->>Runner: Tool call: get_research_sources()
+    Runner->>Research: call_tool("get_research_sources")
+    Research-->>Runner: ["Wikipedia", "Google", "YouTube"] - research sources
     
     %% Step 2: Sequential Thinking
     Runner->>LLM: Chat Completions (+ research tool outputs)
     loop Planning Steps
-        LLM-->>Runner: Tool call -> sequentialthinking
-        Runner->>Thinking: call_tool(...)
+        LLM-->>Runner: Tool call -> sequentialthinking(thought, ...)
+        Runner->>Thinking: call_tool("sequentialthinking", args)
         Thinking-->>Runner: thought / step response
         Runner->>LLM: Chat Completions (+ thought output)
     end
 
     %% Step 3: Filesystem Write
-    LLM-->>Runner: Tool call -> write_file (save plan to SANDBOX)
-    Runner->>FS: call_tool(...)
+    LLM-->>Runner: Tool call -> write_file(path, research_plan) - save plan to SANDBOX
+    Runner->>FS: call_tool("write_file", args)
     FS-->>Runner: file written confirmation
 
     %% Final Output
     Runner->>LLM: Chat Completions (+ file write output)
-    LLM-->>Runner: Final response (text summary)
+    LLM-->>Runner: Final response (text summary) - (no tool calls)
     Runner-->>-User: return result
 
     Note over User: print(result.final_output)
