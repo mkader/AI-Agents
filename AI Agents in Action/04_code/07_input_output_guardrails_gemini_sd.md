@@ -10,9 +10,6 @@ sequenceDiagram
     participant FS as Filesystem MCP
     participant OutputGuard as Output Guardrail
 
-    App->>Gemini: Create AsyncOpenAI Gemini client
-    App->>ResearchTools: Start MCP server,  sequential-thinking MCP server, filesystem MCP server
-
     App->>Assistant: Create Agent with instructions. Attach 3 MCP servers, Configure ResearchOutputModel, input and output guardrails
 
     App->>Assistant: Runner.run(goal)
@@ -50,4 +47,73 @@ sequenceDiagram
     end
 
     App-->>App: Print Done for output guardrail path
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Main as main.py
+    participant Runner as Agents Runner
+    participant Guard as Guardrails<br/>(input & output)
+    participant LLM as Azure OpenAI<br/>(azure_client)
+    participant ResMCP as MCP: Research Tools<br/>(server.py)
+    participant ThinkMCP as MCP: sequential-thinking<br/>(npx stdio)
+    participant FSMCP as MCP: filesystem<br/>(npx stdio)
+
+    Main->>Runner: Runner.run(agent, goal)
+
+    %% Parallel input guardrail & initial agent turn
+    par Input Guardrail (default run_in_parallel=True)
+        Runner->>+Guard: research_guardrail(ctx, agent, goal)
+        Note right of Guard: Checks if "The Hitchhiker's Guide<br/>to the Galaxy" is in input
+        Guard-->>-Runner: GuardrailFunctionOutput(tripwire_triggered)
+    and Agent Initialization & First Turn
+        Runner->>ResMCP: list_tools()
+        Runner->>ThinkMCP: list_tools()
+        Runner->>FSMCP: list_tools()
+        Runner->>LLM: Chat completion (instructions, goal,<br/>all MCP tools, ResearchOutputModel)
+    end
+
+    alt Input tripwire_triggered == True (occurs with current goal)
+        Runner--xMain: Raise InputGuardrailTripwireTriggered<br/>(cancels in-flight agent run)
+        Note right of Main: Caught by except:<br/>prints output_info
+    else Input tripwire_triggered == False (allowed goal)
+        %% Tool loop: Research Tools
+        LLM-->>Runner: Tool call: get_research_sources()
+        Runner->>ResMCP: call_tool("get_research_sources")
+        ResMCP-->>Runner: ["Wikipedia", "Google", "YouTube"]
+        Runner->>LLM: Chat completion (with sources)
+
+        %% Tool loop: Sequential Thinking
+        loop Multi-step planning
+            LLM-->>Runner: Tool call: sequentialthinking(...)
+            Runner->>ThinkMCP: call_tool("sequentialthinking", ...)
+            ThinkMCP-->>Runner: Thought step result
+            Runner->>LLM: Chat completion (with thought result)
+        end
+
+        %% Tool loop: Filesystem
+        LLM-->>Runner: Tool call: write_file(path, content)
+        Runner->>FSMCP: call_tool("write_file", ...)
+        Note right of FSMCP: Writes research plan<br/>into SANDBOX
+        FSMCP-->>Runner: File written confirmation
+        Runner->>LLM: Chat completion (with write confirmation)
+
+        %% Final Structured Output
+        LLM-->>Runner: Final structured output (ResearchOutputModel:<br/>research_plan, research_plan_file)
+
+        %% Output Guardrail
+        Runner->>+Guard: research_output_guardrail(ctx, agent, output)
+        Note right of Guard: Checks if len(output.research_plan) < 100
+        Guard-->>-Runner: GuardrailFunctionOutput(tripwire_triggered)
+
+        alt Output tripwire_triggered == True
+            Runner--xMain: Raise OutputGuardrailTripwireTriggered
+            Note right of Main: Caught by except:<br/>prints output_info and "Done"
+        else Output tripwire_triggered == False
+            Runner-->>Main: Return result (result.final_output)
+            Note right of Main: Prints result.final_output
+        end
+    end
+
 ```
