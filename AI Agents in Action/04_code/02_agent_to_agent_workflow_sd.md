@@ -59,24 +59,18 @@ sequenceDiagram
     participant ThinkingSrv as MCP: sequential-thinking<br/>(npx)
     participant FSSrv as MCP: filesystem<br/>(npx / SANDBOX)
 
-    %% Open all MCP servers
-    Main->>+ResearchSrv: initialize
-    ResearchSrv-->>Main: research_srv ready
-    Main->>+ThinkingSrv: initialize
-    ThinkingSrv-->>Main: thinking_srv ready
-    Main->>+FSSrv: initialize
-    FSSrv-->>Main: fs_srv ready
+    %% Open all MCP servers initialize and ready flow - check 01_sd 
 
     %% Stage 1: Research Agent
     rect
         Note over Main,ResearchSrv: Stage 1: Research Agent (research_agent.mcp_servers = [research_srv])
         Main->>+Runner: Runner.run(research_agent, goal)
         Runner->>ResearchSrv: list_tools()
-        ResearchSrv-->>Runner: research tool schemas
-        Runner->>LLM: Chat Completions (Research instructions + goal + research tools)
-        LLM-->>Runner: Tool call(s) -> Research Tools
-        Runner->>ResearchSrv: call_tool(...)
-        ResearchSrv-->>Runner: research sources
+        ResearchSrv-->>Runner: [get_research_sources]
+        Runner->>LLM: Chat Completions (Research instructions + goal + [get_research_sources])
+        LLM-->>Runner: Tool call-> get_research_sources()
+        Runner->>ResearchSrv: call_tool("get_research_sources")
+        ResearchSrv-->>Runner: ["Wikipedia", "Google", "YouTube"]
         Runner->>LLM: Chat Completions (+ tool outputs)
         LLM-->>Runner: final_output (research sources)
         Runner-->>-Main: result (Stage 1)
@@ -116,8 +110,5 @@ sequenceDiagram
 
     Note over Main: print(result.final_output)
 
-    %% Close all MCP servers
-    Main->>+FSSrv: __aexit__() -> close session & terminate
-    Main->>+ThinkingSrv: __aexit__() -> close session & terminate
-    Main->>+ResearchSrv: __aexit__() -> close session & terminate
+    %% Close all MCP servers - close and terminate flow  - check 01_sd 
 ```
