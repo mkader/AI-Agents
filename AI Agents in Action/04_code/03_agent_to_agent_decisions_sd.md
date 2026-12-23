@@ -11,13 +11,6 @@ sequenceDiagram
     participant Filesystem as Filesystem Agent
     participant FilesystemMCP as MCP: filesystem
 
-    Main->>Research: Create agent with structured output and Azure model
-    Main->>Thinking: Create agent with Azure model
-    Main->>Filesystem: Create agent with Azure model
-    Main->>ResearchMCP: Start configured research stdio server
-    Main->>ThinkingMCP: Start sequential-thinking server
-    Main->>FilesystemMCP: Start filesystem server with SANDBOX as root
-
     Note over Main,Research: Goal: Produce a research plan to find "The Hitchhiker's Guide to the Galaxy"
     Main->>Research: Assign Research Tools MCP server
     Main->>Runner: run(research_agent, goal)
