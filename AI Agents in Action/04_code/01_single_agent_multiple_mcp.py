@@ -6,7 +6,8 @@ from agents import Agent, Runner, set_tracing_disabled
 '''
 MCPServerStdio starts tools as subprocesses. 
 A subprocess is a separate program that your Python program starts and communicates with.
-MCPServerStdio starts programs such as mcp and npx as subprocesses. They run separately from the Python(agent.py) script, and the script communicates with them through standard input and output.
+MCPServerStdio starts programs such as mcp and npx as subprocesses. 
+They run separately from the Python(agent.py) script, and the script communicates with them through standard input and output.
 '''
 from agents.mcp import MCPServerStdio, MCPServerStdioParams
 from agents import OpenAIChatCompletionsModel
@@ -114,7 +115,9 @@ Runner.run(agent, goal) is called once. But during that call, the runner may rep
 While the model-and-tool cycle may happen multiple times.
 
 Question: 
-    Does runner controls internally - 1) 1st calling model with goal, instructions and tool list. 2) 2nd excute tool and get tool result, calling again model with goal, instructions, tool list and tool output.       OR 1) execute tool 1st and get result, then calling model with goal, instructions, tool list and tool output?
+    Does runner controls internally - 
+        1) 1st calling model with goal, instructions and tool list. 2) 2nd excute tool and get tool result, calling again model with goal, instructions, tool list and tool output. 
+        OR 1) execute tool 1st and get result, then calling model with goal, instructions, tool list and tool output?
 Answer
     The first sequence is right:
         Before Runner.run, the async with block starts and connects to the MCP servers. They make their tool lists available, but this doesn’t mean a research or filesystem tool has run.
