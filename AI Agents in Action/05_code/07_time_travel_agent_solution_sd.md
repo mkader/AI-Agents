@@ -12,7 +12,6 @@ sequenceDiagram
     activate MCP
     MCP-->>Main: MCP stdio session ready
 
-    Main->>Main: print("Running...")
     Main->>Runner: await Runner.run(agent, time_travel_problem, max_turns=25)
     activate Runner
 
