@@ -426,7 +426,18 @@ The distinction from parallel flow look similar in a diagram and behave differen
   * Retries use more tokens, increase latency, and may not always catch or correct bad output, so be careful where and when you use them.
   
   * 10_agent_guardrails_retry.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/10_agent_guardrails_retry.py)
-  
+   
+* use the pass-off pattern for more complex agent behavior, control, and communication, espe cially when connecting to external agents.
+  * Nothing stops us from mixing and matching patterns through design or evolution.
+  * for example, extend an agent flow by converting one node.
+  * Listing 4.12 demonstrates, The code listing shows that the Orchestration agent now delegates to the other agents as if they were tools.
+    * This lets the orchestrator control the whole process and delegate tasks.
+    * If you review the code now, you will also notice that the agents are more compartmentalized
+      
+ <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/ad7ae108-cd4d-406d-ac85-676af64d6a61" />
+
+  * 11_agent_orchestration_tools.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools.py)  / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools_sd.md)
+
    ```
    1. Agents-as-Tools Pattern: 
        orchestration_agent keeps full control of the conversation and delegates specialized sub-tasks to research_agent and filesystem_agent via @function_tool wrappers
@@ -456,18 +467,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
    async with thinking_srv:: Starts the sequential-thinking MCP server once and keeps it alive for the entire run.
    Attach MCP server: Assigns [thinking_srv] to orchestration_agent.mcp_servers so the orchestrator can call sequentialThinking directly without spawning a sub-agent.
    ```
- 
-* use the pass-off pattern for more complex agent behavior, control, and communication, espe cially when connecting to external agents.
-  * Nothing stops us from mixing and matching patterns through design or evolution.
-  * for example, extend an agent flow by converting one node.
-  * Listing 4.12 demonstrates, The code listing shows that the Orchestration agent now delegates to the other agents as if they were tools.
-    * This lets the orchestrator control the whole process and delegate tasks.
-    * If you review the code now, you will also notice that the agents are more compartmentalized
-      
- <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/ad7ae108-cd4d-406d-ac85-676af64d6a61" />
-
-  * 11_agent_orchestration_tools.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools.py)  / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools_sd.md)
-  
+   
 * Figure 4.10 shows an example Traces page while running this agent system.
   * On the Traces page, see all the agents executed as tools or delegation by the orchestration agent.
   * This also includes any other tools, as well as MCP servers.
