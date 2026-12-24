@@ -425,7 +425,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
   * No infinite retry, so limit the number of iterations.
   * Retries use more tokens, increase latency, and may not always catch or correct bad output, so be careful where and when you use them.
   
-  * 10_agent_guardrails_retry.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/10_agent_guardrails_retry.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools_sd.md)
+  * 10_agent_guardrails_retry.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/10_agent_guardrails_retry.py)
   
    ```
    1. Agents-as-Tools Pattern: 
@@ -466,7 +466,7 @@ The distinction from parallel flow look similar in a diagram and behave differen
       
  <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/ad7ae108-cd4d-406d-ac85-676af64d6a61" />
 
-  * 11_agent_orchestration_tools.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools.py)
+  * 11_agent_orchestration_tools.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools.py)  / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/04_code/11_agent_orchestration_tools_sd.md)
   
 * Figure 4.10 shows an example Traces page while running this agent system.
   * On the Traces page, see all the agents executed as tools or delegation by the orchestration agent.
