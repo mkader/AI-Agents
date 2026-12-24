@@ -7,7 +7,7 @@ sequenceDiagram
     participant LLM as Azure OpenAI (gpt-4.1)
     participant Tools as Function Tools
 
-    Note over Main,Tools: Init: load_dotenv(), create AsyncAzureOpenAI & OpenAIChatCompletionsModel,<br/>define travel_back / travel_forward tools, cot_agent (unused), and react_agent
+    Note over Main,Tools: Init: load_dotenv(), create AzureOpenAI,<br/>define travel_back / travel_forward tools, and react_agent
 
     Main->>Runner: asyncio.run(Runner.run(react_agent, input=problem))
     activate Runner
