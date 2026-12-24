@@ -203,3 +203,74 @@
   * Dynamic Context Injection: solver uses get_reflexion_solver_instructions(...) via RunContextWrapper[str]. On each retry, Runner.run(...) injects the previous critic output into the solver's system prompt under HINT:.
   * Feedback Loop (up to 5 attempts): Each failed attempt triggers a second LLM call (TimeTravelCritic) to explain the mistake and generate a concise hint, overwriting feedback_hint for the next attempt (only the most recent hint is kept, not cumulative history).
   * Exit Paths: Breaks early when solved == True, or runs the for ... else block after 5 failed attempts.
+
+### Selecting the right pattern for your agent
+
+<img width="600" height="250" alt="image" src="https://github.com/user-attachments/assets/b0f642d4-fef6-4fb5-874c-24aac76f89ec" />
+
+## Utilizing the sequential thinking MCP server
+### Unchaining the sequential thinking server
+* The sequential thinking server exposes a single tool for the agent to use for reasoning and planning.
+ * Understand how it works. Listing 5.9 is a basic implementation that establishes an ST server and attaches an agent.
+ * This code outputs the list of tools from the MCP server and the tools the agent can see or use.
+
+<img width="350" height="400" alt="image" src="https://github.com/user-attachments/assets/bfe5d39d-bfbf-43af-93ed-1278da14e357" />
+
+* Agents have an internal tool called multi_tool_use.parallel, which allows them to run multiple tools in parallel.
+
+ <img width="950" height="300" alt="image" src="https://github.com/user-attachments/assets/6229ec0a-dabe-44d0-8efb-7409316282cc" />
+
+* 05_sequential_thinking_agent.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/05_code/05_sequential_thinking_agent.py)
+  
+### Revisiting time travel problems with sequential thinking
+
+<img width="250" height="400" alt="image" src="https://github.com/user-attachments/assets/f1061397-1558-4b41-8a25-d1a2fb484639" />
+
+*  06_time_travel_agent.py- [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/05_code/06_time_travel_agent.py)
+* trace
+ <img width="550" height="400" alt="image" src="https://github.com/user-attachments/assets/60563c22-6f50-44f8-9fb1-3c833befca60" />
+
+### Advanced reasoning with sequential thinking
+* The sequential thinking server allows you to combine different reasoning patterns and helps you keep track of how each works with the agent.
+ * Combine all the reasoning patterns: CoT for planning, ReAct and ToT for plan execution and evaluation, and Reflexion for feedback so that the agent derives the right plan to solve the problem.
+ * Listing 5.12 shows how these reasoning strategies can be combined.
+ 
+* Wen you run this code example, expect it to take a while and consume a fair number of tokens.
+ * This is because we added both ToT and Reflexion reasoning strategies, which are computationally expensive and token heavy.
+
+<img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/26c50e86-a769-4f05-9c71-9fb64ed64494" />
+
+* Again, this combination of strategies may not work well for all use cases.
+ * First, applying Reflexion requires knowing the correct answer, which may not always be practical.
+
+```
+Listing 5.13 Agent instructions with example problem and generated plan
+You are a time travel assistant. 
+You have tools 'travel_back' and 'travel_forward' to perform time jumps. 
+First, think step-by-step about the problem to devise a plan.
+You must use the tools to calculate dates. 
+After using a tool, reflect on the result and continue reasoning.
+Example Problem:
+In a sci-fi film…
+Plan & Calculation:
+1. Start year: 2050.  
+2. Jump back 125 years ⟹ 1925 (arrive 3 days before the event).  
+3. Spend 6 days in 1925 (3 days pre-event + first 3 days of the 10-day 
+event).  
+4. Jump forward 50 years ⟹ 1975.  
+5. Spend 20 days in 1975.  
+6. Jump back 50 years to 1925, arriving exactly at the event's final moment 
+and witnessing its end.
+Total days Alex actually lives through in the past before seeing the event's 
+end:
+• First stint: 6 days  
+• Second stint: 20 days
+Total = 6 + 20 = 26 days.
+Answer: Alex spends 26 days in the past before he sees the end of the event
+```
+
+* 07_time_travel_agent_solution.py - [code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/05_code/07_time_travel_agent_solution.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/05_code/07_time_travel_agent_solution_sd.md)
+
+<img width="600" height="200" alt="image" src="https://github.com/user-attachments/assets/ddc49d6d-d006-4611-85e8-242304bd6da1" />
+
+
