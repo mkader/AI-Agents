@@ -27,22 +27,10 @@ def travel_back(year: int, years: int) -> int:
     """Travel back in time by a given number of years from the start year."""
     return year - years
 
-
 @function_tool
 def travel_forward(year: int, years: int) -> int:
     """Travel forward in time by a given number of years from the start year."""
     return year + years
-
-# Define an agent that always explains its reasoning step by step
-cot_agent = Agent(
-    name="TimeTravelerCoT",
-    instructions=(
-        "You are a time travel problem solver. "
-        "Work out the solution step by step, then give the final answer."
-    ),
-    model=llm_model
-)
-
 
 # Create an agent equipped with the tools
 react_agent = Agent(
