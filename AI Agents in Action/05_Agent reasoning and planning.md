@@ -198,3 +198,8 @@
     * Extensive collection of similar problems, you can solve a couple using Reflexion and then populate the feedback hints in memory/storage to solve all the problems in the collection.
    
 * 04_reflexion_agents.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/05_code/04_reflexion_agents.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/05_code/04_reflexion_agents_sd.md)
+
+ * Reflexion (Solve → Check → Critique → Retry with Hint) loop: Flow Summary
+  * Dynamic Context Injection: solver uses get_reflexion_solver_instructions(...) via RunContextWrapper[str]. On each retry, Runner.run(...) injects the previous critic output into the solver's system prompt under HINT:.
+  * Feedback Loop (up to 5 attempts): Each failed attempt triggers a second LLM call (TimeTravelCritic) to explain the mistake and generate a concise hint, overwriting feedback_hint for the next attempt (only the most recent hint is kept, not cumulative history).
+  * Exit Paths: Breaks early when solved == True, or runs the for ... else block after 5 failed attempts.
