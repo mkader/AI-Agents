@@ -211,13 +211,123 @@
 
   <img width="565" height="237" alt="image" src="https://github.com/user-attachments/assets/588521e5-f524-4891-adff-4a7bad776697" />
 
+## Vector databases and similarity search
+* After vectorizing documents, they can be stored in a vector database for later similarity searches.
+   * document_vector_database.py, This code demonstrates creating a vector database in memory and allows users to enter text to search the database and return results.
+   * The returned results show the document text and the similarity score.
 
+   <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/5721a006-10ae-47e6-9c2d-3f3ae82d488c" />
 
+### Demystifying document embeddings
+* TF-IDF is a purely statistical method that captures word importance based on frequency.
+   * It does not attempt to capture semantic meaning
+   * For queries where the exact terms matter (looking up a specific name, code, or rare keyword), TF-IDF is fast, predictable, and often more accurate than semantic embeddings.
 
+* The limitation is that TF-IDF cannot match by meaning.
+   * A query about “vehicles” will not match a document about “cars” because the surface words differ, regardless of how related the concepts are.
+   * Semantic embeddings address this by mapping text into a vector space where related meanings end up near each other
 
+* In production, the strongest retrieval systems often combine both.
+   * Hybrid retrieval, runs a TF-IDF (or BM25) search alongside a semantic embedding search and merges the results, giving the system both exact-keyword precision and meaning-based recall.
 
+* Embedding networks are neural networks trained to map text into dense vectors where semantically similar text ends up near similar coordinates.
+   * Pretrained models are available from OpenAI, Anthropic, Cohere, Hugging Face, and open-source projects like sentence-transformers.
+   * The output is typically a vector of 384 to 3,072 floatingpoint numbers depending on the model.
 
+* TF-IDF dimensions have human-readable meanings (each position corresponds to a known term), while neural embedding dimensions have learned meanings the network creates for itself.
+   * The vectors are interpretable through their relationships (similarity, distance, direction) but not through their individual values.
 
+* use an OpenAI embedding model, strong general-purpose embeddings that work well across a wide range of common content, though they are not perfect.
+   * They encode biases from their training data, missnuances in specialized domains (legal, medical, code, languages with limited training data), and can behave inconsistently across very different content types.
 
+* Listing 6.4, code that uses OpenAI to embed the documents into vectors, which are then reduced to three dimensions and rendered into a plot.
 
+   <img width="450" height="300" alt="image" src="https://github.com/user-attachments/assets/00cf93f4-4ca8-45d7-958d-58b37ebc5cd1" />
 
+* When a document is embedded using an OpenAI model, the text is transformed into a 1536-dimensional vector.
+   * We can’t visualize that many dimensions, so we use a dimensionality reduction technique, principal component analysis (PCA), to convert the 1536-dimensional vector to 3 dimensions.
+
+* Figure 6.6, by reducing the embeddings to 3D, we can plot them to show how semantically similar documents are grouped.
+
+  <img width="450" height="300" alt="image" src="https://github.com/user-attachments/assets/52701379-558b-497b-8e58-49320d5b9d86" />
+
+  <img width="400" height="300" alt="image" src="https://github.com/user-attachments/assets/bc9ac69a-c9e6-42d2-afff-13e8c2d1cb30" />
+
+* 02_document_visualizing_embeddings.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/02_document_visualizing_embeddings.py)
+
+### Querying document embeddings from Chroma DB
+* Chroma DB is an excellent local vector store for development or small-scale projects
+  
+* Listing 6.5, document_query_chromadb.py file, the results are scored by distance and not by similarity.
+   * Cosine distance is determined by this equation: Cosine Distance(A,B) = 1 – Cosine Similarity(A,B)
+      * This means that cosine distance ranges from 0 for the most similar items to 2 for items that are semantically opposite in meaning.
+
+   <img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/ed30636b-cc6d-4652-82db-ba4a5d73013b" />
+
+* As the earlier scenario demonstrated, you can query the documents using semantic meaning rather than just key terms or phrases.
+   * These scenarios should allow you to see how the retrieval pattern works.
+   * With this background in place, let’s see how to build practical RAG agents.
+
+* 03_document_query_chromadb.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/03_document_query_chromadb.py)
+
+## Building practical RAG knowledge agents
+### Everything begins with search and relevance
+* Vector/similarity search works well because it generally returns documents with the same meaning.
+   * Then we feed all documents with similar meanings into an LLM/agent, which sorts out the relevant information.
+   * But this approach can create several problems.
+   * Table 6.2 highlights several common problems with using only vector/similarity search for context retrieval.
+ 
+  <img width="500" height="450" alt="image" src="https://github.com/user-attachments/assets/15ba80e3-ad3b-4fa3-9a07-2597ce5ad3ac" />
+
+* Table 6.3 describes the more common of these techniques, their pros and cons, and typical use cases.
+
+   <img width="550" height="200" alt="image" src="https://github.com/user-attachments/assets/05f4a48e-439d-46a2-9024-3babfa606bd5" />
+
+   <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/ca76cab0-38b0-4d11-839a-5b2054355faf" />
+
+### Building a vector search RAG agent
+*  create a simple agent that loads a movie script, chunks it into sections, and embeds those chunks into semantic vectors.
+   *  Then we’ll feed those vectors into a vector database (Chroma DB) for later retrieval using a search_script tool.
+   *  The result is a RAG agent that has knowledge of the particular movie script previously indexed.
+ 
+* Provide the agent with a role, instructions, and a final directive to ensure all answers are grounded in the documents it finds.
+   * <u>```Grounding```</u> means constraining the agent’s response to information that appears in the retrieved context, rather than letting the model fall back on its training data.
+   * Without explicit grounding instructions, the model will often answer from its internal knowledge, which is what we call <u>```hallucination```</u> when the answer is wrong and contradicts the retrieved documents
+
+* The agent designer’s job is to tell the model that the retrieved context is the authoritative source for this task and that the model should defer to it.
+
+* Several prompt patterns reliably enforce grounding.
+   * The strongest is an explicit instruction like “answer only using information from the provided context; if the context does not contain the answer, say so.”
+   * Adding a citation requirement (“for each claim, cite the source document and quote”) reinforces grounding because the model has to commit to a retrieved source for every statement.
+   * Asking the model to first quote the relevant passages and then answer (“first identify the passages that address the question, then write your answer based only on those passages”) makes the grounding step explicit in the reasoning trace.
+
+<img width="350" height="400" alt="image" src="https://github.com/user-attachments/assets/ddc76ea8-b696-4130-85b5-e2a8e339512a" />
+
+<img width="300" height="450" alt="image" src="https://github.com/user-attachments/assets/b8cb49f3-4a42-448b-ab76-f37ddec48b5b" />
+
+* the agent can faithfully answer the first question.
+   * But because it is prompted to be grounded, it cannot answer the second  question.
+   * The reason it cannot answer the time question is that vector search is not granular enough to pick up this key term. Instead, we need to combine our agent with hybrid vector and keyword search.
+* 04_RAG_agent_vector.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/04_RAG_agent_vector.py)
+  
+#### Grounding
+* When developing RAG systems and agents, you almost always insist that the model ground its answers in the retrieved content.
+   * Grounded answers reference and align with the source documents, knowledge, or memories the agent retrieved, rather than relying on the model’s training data.
+   * Without grounding, the agent will often answer from its internal parameters, which may occasionally be correct but more often produce hallucinations that ignore or contradict the retrieved context.
+
+* Grounding has degrees worth understanding.
+   * Weak grounding means the answer is generally consistent with the retrieved content but may include outside information or loosely paraphrase.
+   * Strong grounding means every claim in the answer can be traced back to a specific passage in the retrieved context, usually with explicit citations.
+   * The right degree of grounding depends on the application.
+   * Customer-facing assistants, legal and medical applications, and any system where wrong answers carry consequences need a strong grounding with verifiable citations.
+   * Internal research tools, brainstorming assistants, and exploratory agents can usually run with weak grounding, where the retrieved content shapes the answer without strictly bounding it.
+
+* Grounding is not just a prompt-level concern.
+   * It runs through the whole retrieval stack:
+      * the quality of the chunks (poorly segmented documents make grounding harder),
+      * the relevance of the retrieval (irrelevant chunks force the model to either ignore them  or be misled by them),
+      * and the evaluation framework (you cannot tell if grounding is working without measuring it).
+   * Treating grounding as something you add at the prompt and stop thinking about is one of the most common RAG mistakes.
+   * Always pair grounding instructions with a way to verify they are working.
+   * Spot-checking outputs against the retrieved context, automated checks that every claim cites a source, and evaluation suites that test for hallucination rate are all common techniques.
+   * The grounding instruction alone tells the model what you want; the verification tells you whether the model is actually doing it. 
