@@ -36,7 +36,6 @@ sequenceDiagram
             Chroma->>Embed: Generate embedding for search query
             Embed-->>Chroma: Return query vector
             Chroma-->>Runner: Return top_k matching chunks
-            Runner->>Runner: Join chunks with "\n\n"
             Runner->>LLM: Return combined passages from search_script
             LLM-->>Runner: Generate final answer (or request another search)
         end
