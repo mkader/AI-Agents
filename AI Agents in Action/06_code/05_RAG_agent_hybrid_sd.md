@@ -48,6 +48,5 @@ sequenceDiagram
         end
 
         Runner-->>User: Return result.final_output
-        User->>User: Print formatted response
     end
 ```
