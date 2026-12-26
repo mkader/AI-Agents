@@ -198,8 +198,74 @@ for query in queries:
     print("\n--- ANSWER ---\n", result.final_output)
   
 '''
-(venv) PS C:\ai\ai_agents_in_action> python doc_vector_sim.py
+Explanation:
+    The embedding model converts script chunks into numerical vectors. For example:
+    "Doc tells Marty to meet him at the mall"
+                      |
+                      v
+               Embedding Model
+                      |
+                      v
+           [0.12, 0.45, 0.78, ...]
 
+    ChromaDB stores these vectors and uses them to find semantically related script passages.
+    Make sure deployment_id matches your actual Azure embedding deployment name.
+'''
+
+'''
+Create semantic search tool
+    Input: Where does Doc tell Marty to meet him?
+    The vector search finds passages that have similar meaning, even if the exact words in the question aren't present.
+    For example, it may find a passage containing: Meet me at the shopping mall...
+    This is the advantage of semantic search.
+'''
+
+'''
+Create keyword search tool
+    Semantic search is good for understanding meaning. However, sometimes we need exact words or phrases.
+    For example: 1:15 AM, DeLorean, one minute fifteen seconds
+    Use keyword search for this.
+
+How this works:
+    Suppose the user searches: What happens at 1:15 AM?
+    The keyword search checks each chunk for matching words and phrases.
+    It gives higher scores to: Exact phrase matches, Individual keyword matches, Chunks containing multiple query words.
+    The highest-scoring chunks are returned.
+    Note: This is basic keyword matching, not a full-text search engine such as BM25.
+'''
+'''
+Create the AI Agent
+    Now combine both search tools.
+
+What is the Agent doing?
+    The agent acts as the decision-maker.
+    When you ask a question, it decides which search tool to call and uses the returned script passages to formulate an answer.
+'''
+'''
+============================================================
+QUERY: Where does Doc tell Marty to meet him, and at what time?
+============================================================
+query_lower: meet / query_words: ['meet']
+doc_lower 25
+  doc_lower 25: score 10
+  doc_lower 25: word_count 1 for word 'meet'  & score 12 
+  doc_lower 25: words_found 1
+scored_docs: [(12, "GEORGE..."), (12, "the..."), (12, "MAR..."), (12, "BIFF...")]
+============================================
+query_lower: doc meet time / query_words: ['doc', 'meet', 'time']
+doc_lower 0
+  doc_lower 0: word_count 0 for word 'doc'
+  doc_lower 0: word_count 0 for word 'meet'
+  doc_lower 0: word_count 2 for word 'time' & score 4
+  doc_lower 0: words_found 1
+doc_lower 25
+  doc_lower 25: word_count 0 for word 'doc'
+  doc_lower 25: word_count 1 for word 'meet' & score 2
+  doc_lower 25: word_count 1 for word 'time' & score 4
+  doc_lower 25: words_found 2 
+  doc_lower 25: score2: 6
+'''
+'''
 ============================================================
 QUERY: Where does Doc tell Marty to meet him, and at what time?
 ============================================================
