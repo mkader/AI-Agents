@@ -308,7 +308,12 @@
 * the agent can faithfully answer the first question.
    * But because it is prompted to be grounded, it cannot answer the second  question.
    * The reason it cannot answer the time question is that vector search is not granular enough to pick up this key term. Instead, we need to combine our agent with hybrid vector and keyword search.
-* 04_RAG_agent_vector.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/04_RAG_agent_vector.py)
+
+* Why chunking?
+   * Suppose the script contains 2,000 tokens, With a maximum of 200 tokens per chunk: 2000 / 200 = 10 chunks 
+   * Because searching smaller sections of the script is more efficient than searching the entire movie script every time.
+
+* 04_RAG_agent_vector.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/04_RAG_agent_vector.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/04_RAG_agent_vector_sd.md)
   
 #### Grounding
 * When developing RAG systems and agents, you almost always insist that the model ground its answers in the retrieved content.
@@ -330,4 +335,82 @@
    * Treating grounding as something you add at the prompt and stop thinking about is one of the most common RAG mistakes.
    * Always pair grounding instructions with a way to verify they are working.
    * Spot-checking outputs against the retrieved context, automated checks that every claim cites a source, and evaluation suites that test for hallucination rate are all common techniques.
-   * The grounding instruction alone tells the model what you want; the verification tells you whether the model is actually doing it. 
+   * The grounding instruction alone tells the model what you want; the verification tells you whether the model is actually doing it.
+ 
+### Building a hybrid search RAG agent
+* Many methods and tools provide hybrid search, and most embed the hybrid search mechanism within the tool.
+   * A vector search and a keyword search run in tandem when a query arrives, each returning its own ranked list of results.
+   * Because keyword and vector search scores are not directly comparable (BM25 scores and cosine similarity scores live on different scales), a fusion function combines the two ranked lists into a single ranked output.
+
+* [Reciprocal Rank Fusion (RRF)] is the most common fusion function, it is the default in most production hybrid search systems.
+   * RRF ignores the raw scores entirely and works only with each result’s rank position in its respective list.
+   * The fused score for any document is calculated as the sum of 1/(k + rank) across both lists, where k is a small constant (typically 60).
+   * Documents that appear high in both lists end up with the highest fused scores, which is the property hybrid search is designed to exploit.
+
+* The advantage of RRF is that it does not care how the underlying scores were produced or how they are calibrated.
+   * A document ranked first in keyword search and first in vector search will rank first in the fusion regardless of whether keyword search returned scores of 0.95 and 0.92 or vector search returned scores of 23.1 and 22.8.
+   * This rank-only approach is what makes RRF robust across different search backends and tunable across different domains.
+
+* Figure 6.7 demonstrates how this approach works with search tools, providers, and agents.
+   * a query passed to a hybrid search tool that uses vector and keyword methods.
+   * After the search is performed, the search service internally reranks the documents using a merged scoring mechanism called [Reciprocal Rank Fusion(RRF)].
+   * The results with the new score are then returned.
+
+   <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/64be688a-7d5a-49c1-a4c2-f9e59c287bf4" />
+
+* When using agents, apply hybrid search by allowing the agent to decide when and how to use a vector search function and a keyword search function.
+   * After the documents are returned from both functions, the agent determines their relevance and answers the query appropriately, given the context.
+  
+* Listing 6.7, agent for implementing a hybrid RAG agent with access to keyword and vector search tools.
+   * Pay attention to the instructions provided to the agent and the addition of references for each answer, grounding the answer, provide references for each answer it gives.
+   * This additional restriction enforces diligence in aligning the answer with the knowledge context.
+   * Finally, we can see that the agent has the agency to determine which documents are relevant to answer and cite.
+
+   <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/3d9bdd9c-4540-4799-b505-2d1651813a47" />
+
+* Extend this hybrid example to support other search methods on the data or on complementary data, such as a relational or graph database.
+   * Before MCP, building these hybrid search tools added complexity to the process of building an agent.
+   * With MCP, we can easily add memory and knowledge to agents.
+
+* 05_RAG_agent_hybrid.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/05_RAG_agent_hybrid.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/05_RAG_agent_hybrid_sd.md)
+
+## Adding memory to agents with MCP
+* RAG for knowledge or memory is a powerful concept that lets agents extend beyond their fixed model.
+   * Implementing these systems effectively can be complex.
+   * This is where MCP really shines, because it can provide numerous out-of-the-box tools to power agent knowledge and memory.
+
+### Understanding memory form and agent function
+* Memory in agents borrows vocabulary from human cognitive memory because the categories (short-term, long-term, episodic, semantic) are useful for organizing different storage and retrieval patterns.
+   * The vocabulary is a tool, not a model.
+   * Agent memory is built from databases, vector stores, and context windows, none of which behave like biological memory.
+   
+* Context window content is sometimes called [short-term memory], and external storage is sometimes called [long-term memory],
+   * but distinction: what is bounded by the per-call context limit versus what lives outside it.
+
+* [Sensory memory] in AI is a way of describing multimodal retrieval: the same retrieval mechanics applied to images, audio, and other modalities beyond text.
+   * The agent can retrieve a similar image from a vector-indexed store of past images, or pull relevant audio from a sound database, using the same embed-and-search pattern as text retrieval.
+
+* [Short-term/working memory] in AI acts as an active memory buffer for conversation history.
+   * It holds a limited amount of recent input and context for immediate analysis and  response generation.
+   * In agents and agent applications, short-term working memory is the workspace the agent or agents use.
+   * This could be something as simple as the conversation thread or a more complex blackboard workspace.
+
+* [Long-term memory] in AI is storage relevant to the agent’s or user’s life.
+   * Semantic memory provides a robust capacity to store and retrieve global and local facts and concepts.
+   * This form of memory may extend beyond semantics to include search mechanisms such as keyword, relational, and graph databases.
+
+<img width="650" height="350" alt="image" src="https://github.com/user-attachments/assets/1129d92a-5fef-4aba-aae8-18f4fc34db88" />
+
+<img width="450" height="450" alt="image" src="https://github.com/user-attachments/assets/51eb53e8-8680-41a1-81f4-c8b95da359c8" />
+
+### Attaching a graph database for memory using MCP
+* Graph databases and Graph RAG are excellent patterns for helping the agent understand relationships between entities, types of entities, and observations about them.
+   * The flexibility of this knowledge and memory store allows the agent to query based on entities, entity types, and observations about those entities.
+   * figure 6.10, this forms the original Back to the Future script’s basic graph (memory graph or knowledge graph).
+
+<img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/88c3bafa-bd3c-4bf1-8e32-70f0d8f840e1" />
+
+* Listing 6.8, the basic implementation of an agent that can use long-term memory.
+   * Run the code, and you can chat with the agent, ask it to remember things, describe relationships, and make observations about entities.
+
+<img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/8552b4fb-422c-4366-ac5d-4b04fcc29bb8" />
