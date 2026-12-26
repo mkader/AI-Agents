@@ -10,14 +10,7 @@ sequenceDiagram
     %% ---------------------------------------------------------
     %% Phase 1: Setup, Chunking & Vector Store Indexing
     %% ---------------------------------------------------------
-    Note over User, LLM: Phase 1: Startup, Chunking & ChromaDB Indexing
-
-    User->>User: Read "back_to_the_future.txt"
-    
-    User->>User: simple_chunk(script_text, max_tokens=200)<br/>using tiktoken (cl100k_base) -> docs[]
-
-    User->>Chroma: PersistentClient("chroma_script_store")<br/>get_or_create_collection("bttf_script")
-    Chroma-->>User: Return collection handle
+    Note over User, LLM: Phase 1: Startup, Read File, Chunking & ChromaDB Indexing
 
     opt collection.count() == 0
         User->>Chroma: collection.add(ids, documents=docs)
