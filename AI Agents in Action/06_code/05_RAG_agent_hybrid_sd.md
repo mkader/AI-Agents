@@ -2,7 +2,6 @@
 sequenceDiagram
     autonumber
     actor User as Main Script
-    participant FS as File System
     participant Chroma as ChromaDB
     participant Embed as Azure OpenAI<br/>(text-embedding-3-small)
     participant Runner as Agents SDK<br/>(Runner & Tools)
@@ -13,9 +12,8 @@ sequenceDiagram
     %% ---------------------------------------------------------
     Note over User, LLM: Phase 1: Startup, Chunking & ChromaDB Indexing
 
-    User->>FS: Read "back_to_the_future.txt"
-    FS-->>User: Return raw script_text
-
+    User->>User: Read "back_to_the_future.txt"
+    
     User->>User: simple_chunk(script_text, max_tokens=200)<br/>using tiktoken (cl100k_base) -> docs[]
 
     User->>Chroma: PersistentClient("chroma_script_store")<br/>get_or_create_collection("bttf_script")
