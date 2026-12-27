@@ -197,3 +197,60 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+'''
+RunResult:
+- Last agent: Agent(name="Seed Memory Agent", ...)
+- Final output (str):
+    {"result":[{"name":"Marty McFly","entityType":"Person","observations":[]},{"name":"Professor Emmett Brown","entityType":"Person","observations":[]},...]}
+- 3 new item(s)
+- 2 raw response(s)
+- 0 input guardrail result(s)
+- 0 output guardrail result(s)
+(See `RunResult` for more details)
+RunResult:
+- Last agent: Agent(name="Seed Memory Agent", ...)
+- Final output (str):
+    [
+      {
+        "from": "Marty McFly",
+        "to": "George McFly",
+        "relationType": "child_of"
+      },
+      {
+        "from": "Marty McFly",
+        "to": "Eileen McFly (née Baines)",
+        "relationType": "child_of"
+      },
+     '''    ]
+- 3 new item(s)
+- 2 raw response(s)
+- 0 input guardrail result(s)
+- 0 output guardrail result(s)
+(See `RunResult` for more details)
+RunResult:
+- Last agent: Agent(name="Seed Memory Agent", ...)
+- Final output (str):
+    {
+      "Power Converter": {
+        "addedObservations": [
+          "Marty accidentally pours Coca-Cola into the 30-year-old Power Converter, causing a huge voltage spike that convinces Brown the formula works."
+        ]
+      },
+      "Hill Valley High School": {
+        "addedObservations": [
+          "Mr. Arky scolds Marty for expressing curiosity about an atomic blast while Suzy passes Marty a flirtatious note."
+        ]
+      },
+      "George McFly": {
+        "addedObservations": [
+          "Biff barges into the McFly kitchen and humiliates George over a burned drill while Eileen and Marty watch."
+        ]
+      }
+    }
+- 3 new item(s)
+- 2 raw response(s)
+- 0 input guardrail result(s)
+- 0 output guardrail result(s)
+(See `RunResult` for more details)
+'''
