@@ -11,7 +11,7 @@ sequenceDiagram
     %% ==========================================
     %% PHASE 1: STARTUP & MCP HANDSHAKE
     %% ==========================================
-    rect rgb(240, 248, 255)
+    rect
         Note over App, ChromaMCP: Phase 1: Initialization & MCP Handshake (async with memory_srv, chroma_srv)
 
         App->>MemMCP: Spawn via npx (@modelcontextprotocol/server-memory)
@@ -46,7 +46,7 @@ sequenceDiagram
         App->>App: Runner.run(agent, user_input)
 
         %% Step 1 & 2: Semantic Search
-        rect rgb(245, 255, 245)
+        rect 
             Note over App, ChromaMCP: Step 1 & 2: Semantic Memory Search (ChromaDB)
             App->>LLM: Send instructions + tools + user_input
             LLM-->>App: Tool Call: chroma_query_documents(query)
@@ -58,7 +58,7 @@ sequenceDiagram
         end
 
         %% Step 3: Graph Search
-        rect rgb(255, 250, 240)
+        rect 
             Note over App, MemMCP: Step 3: Graph Memory Search (Knowledge Graph)
             LLM-->>App: Tool Calls: search_nodes / search_relations / search_observations
             App->>MemMCP: JSON-RPC tools/call (graph search)
@@ -68,7 +68,7 @@ sequenceDiagram
 
         %% Step 4: Dual Storage (Conditional)
         opt New information discovered (Personal details, goals, relationships, etc.)
-            rect rgb(253, 245, 255)
+            rect 
                 Note over App, ChromaMCP: Step 4: Dual Storage (Semantic + Graph)
                 LLM-->>App: Tool Call: chroma_add_documents(...)
                 App->>Wrapper: Forward chroma_add_documents
@@ -93,7 +93,7 @@ sequenceDiagram
     %% ==========================================
     %% PHASE 3: SHUTDOWN
     %% ==========================================
-    rect rgb(255, 240, 240)
+    rect
         Note over User, ChromaMCP: Phase 3: Exit & Cleanup
         User->>App: "exit" / "quit" / Ctrl+C
         App->>MemMCP: Close stdio & terminate process
