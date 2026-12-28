@@ -410,7 +410,128 @@
 
 <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/88c3bafa-bd3c-4bf1-8e32-70f0d8f840e1" />
 
+* Now the entities and relationships in the figure are more representative of the knowledge graph that represents the ```Back to the Future``` script.
+   * But the entities, relationships, and observations could equally describe long-term memories of conversations or agent activity.
+
+
 * Listing 6.8, the basic implementation of an agent that can use long-term memory.
    * Run the code, and you can chat with the agent, ask it to remember things, describe relationships, and make observations about entities.
+   * To prepopulate the memory with the Back to the Future script, run the [03_create_memories_mcp.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/06_create_memories_mcp.py) OR [07_mcp_memory_agent.py](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/07_mcp_memory_agent.py) file to create graph memories (knowledge) you can explore.
 
 <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/8552b4fb-422c-4366-ac5d-4b04fcc29bb8" />
+
+* Run the code, you can converse with the agent, and it will remember various facts, relationships, and observations.
+   * The memory MCP server exposes a small set of tools (typically add_observation, add_relationship, query_facts, and similar) that the agent calls when something is worth remembering or worth looking up.
+   * The agent decides what to store and when to retrieve based on the conversation and its system prompt.
+
+* Underneath, the server stores observations in a graph database where nodes represent entities (people, places, concepts), and edges represent relationships between them.
+   * Adding “Micheal lives in Calgary” creates two nodes (Micheal, Calgary) and an edge labeled “lives_in” between them.
+   * Retrieving facts about Micheal traverses the graph from the Micheal node along its outgoing edges, which is efficient because the database is optimized for relationship traversal rather than row-by-row scanning.
+
+* Using a graph database makes some queries fast (find everything connected to this entity) but has limitations.
+   * It struggles with fuzzy matching (“does Micheal live somewhere cold” requires inference beyond the literal “lives_in” edge),
+   * it requires the agent to extract structured facts cleanly (which the LLM does imperfectly), and
+   * it scales differently than vector stores when relationships become numerous and densely connected.
+
+* For example, if we started talking about Doc as an entity and discussed various observations, the agent would create an entity called Doc and add observations about it.
+   * But the next time we talked to the agent, if we mentioned Doc Brown, the agent might rightly assume this was a new entity.
+
+* The fix for this is to create a hybrid memory solution that stores and queries information using multiple forms of search and retrieval.
+   * For instance, you could use a hybrid memory agent that uses both graph and semantic memory
+
+* 08_mcp_memory_manage_agent.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/08_mcp_memory_manage_agent.py)
+
+### Creating hybrid memory systems with MCP
+* Use MCP servers for graph and semantic memory, agent to use both memory types is in the agent instructions.
+   * Listing 6.8 shows the instructions provide to the hybrid memory agent to use both graph and semantic stores for memory.
+
+* Make sure the agent uses both forms of memory in a structured way.
+
+* This means that, unlike the hybrid knowledge agent, which decided which type of search to perform (semantic or keyword), the memory agent uses both for all interactions.
+   * The following is the basic flow the hybrid memory agent follows when searching its memory:
+      1. User enters a statement or query.
+      2. The agent searches the semantic store for documents that match the same meaning.
+      3. Agent interprets entities and observations from the returned semantic documents.
+      4. The agent searches the graph memory for entities and observations found in semantic documents.
+      5. Agent updates semantic and graph memory based on user statements or queries.
+      6. Based on these retrieved semantic/graph memories, the agent responds.
+
+* Combining these search and retrieval patterns makes the agent’s memory more useful for finding relevant information.
+   * Extending it further with keyword search, relational databases, or other backends depends on use case.
+
+* The memory examples in this chapter run in-memory or in local stores that disappear when the process stops, so they are useful for learning
+   * The MCP server is a thin wrapper; the real work is in the storage backend, the extraction logic that decides what to remember, and the retrieval logic that decides what to surface.
+
+* Production memory needs more than the examples show: persistent storage, access control, observability, eviction policies for stale facts, and evaluation for retrieval quality.
+
+### Semantic augmented memory and applications to semantic, episodic, and procedural memory
+* Psychologists categorize memory into multiple forms, depending on what information is remembered.
+   * [Semantic], [episodic], and [procedural] memory all represent different types of information.
+   * [Episodic] memories are about events, [procedural] memories are about processes or steps, and [semantic] memories represent meaning and can include feelings or emotions.
+ 
+* Episodic and procedural memories fit well within the relational database search/retrieval pattern, where you can record events (episodic) and steps or processes (procedural).
+   * But, like other hybrid forms, you may also want to record these memories in semantic/vector storage for more general retrieval.
+   * Figure shows the semantic memory augmentation process that could be applied to episodic and procedural memories.
+   
+   <img width="500" height="450" alt="image" src="https://github.com/user-attachments/assets/39c1cab2-6940-46ef-b28b-ea240dc26886" />
+
+* Memory augmentation generates additional questions relating to the query or statement, event, or procedural step.
+   * Essentially, we want to link these memories to the questions or statements a user may use to find them.
+   * You can think of this as reverse engineering the meaning and projecting what questions a user may ask to retrieve these memories.
+ 
+* 09_hybrid_memory_agent.py- [code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/09_hybrid_memory_agent.py) / [SD](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/09_hybrid_memory_agent_sd.md) / [Improved Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/06_code/09_hybrid_memory_agent_improved.py)
+
+### Uncluttering memory with compression and forgetting
+* memory stores can become cluttered with redundant information and unrelated details over time.
+   * Internally, our minds deal with memory clutter by compressing or summarizing memories.
+   * Our minds remember more significant details over less important ones and memories accessed more frequently.
+
+* We can apply similar principles of memory compression to agent memory and other retrieval systems to extract significant details.
+   * The principle of compression is identical to semantic augmentation, but it adds another layer.
+   * That layer collects memories into sets and then summarizes each set into a single memory.
+   * This pattern works best with semantic memory, but there is no reason it could not be applied to graph knowledge, keywords, or relational databases.
+
+* Figure 6.12 shows the process of memory/knowledge compression.
+   * Memories or knowledge are first clustered using an algorithm such as k-means.
+   * Then, the groups of memories are passed through a compression function, which summarizes and collects the items into more succinct representations.
+ 
+<img width="550" height="300" alt="image" src="https://github.com/user-attachments/assets/dd1ef629-e87c-4721-8447-99ba4be6c8ce" />
+
+* Compressing memories and even knowledge is generally recommended if the number of items in a cluster is large or unbalanced.
+   * Generally, though, if an inspection of the items in a store reveals repetitive or duplicate information, it’s a good time for compression.
+
+* The following is a summary of use cases for applications that would benefit from compression.
+
+#### The case for knowledge compression
+* Knowledge retrieval and augmentation have also been shown to benefit significantly from compression.
+   * Results will vary by use case, but generally, the more verbose the source of knowledge, the more it will benefit from compression.
+   * Documents that feature literary prose, such as stories and novels, will benefit more than, say, a codebase.
+   * But if the code is likewise very repetitive, compression could also prove beneficial.
+
+#### The case for how often you apply compression
+* Memory often benefits from periodic compression, whereas knowledge stores typically help only on the first load.
+   * How frequently you apply compression depends greatly on memory use, frequency, and quantity.
+   * The case for applying compression more than once Multiple simultaneous passes of compression have been shown to improve retrieval performance.
+   * Other patterns have also suggested using memory or knowledge at various compression levels. For example, a knowledge store is compressed twice, resulting in three different levels of expertise.
+
+#### The case for blending knowledge and memory compression
+* If a system is specialized to a particular source of knowledge and employs memories, there may be opportunities to further optimize and consolidate stores.
+   * Another approach is to populate memory directly with a document’s starting knowledge.
+
+#### The case for multiple memory or knowledge stores
+* In more advanced systems, we’ll examine agents that employ multiple memory and knowledge stores relevant to their workflow.
+   * For example, an agent could employ individual memory stores in its conversations with individual users.
+   * It could also include the ability to share different groups of memories with different groups of individuals.
+   * Memory and knowledge retrieval are cornerstones of agentic systems, and we can now summarize what we covered and review some learning exercises in the next section.
+
+#### The case for forgetting
+* Combining these search and retrieval patterns makes the agent’s memory more useful for finding relevant information.
+   * Extending it further with keyword search, relational databases, or other backends depends on use case.
+
+* Production memory needs more than the examples show: persistent storage, access control, observability, eviction policies for stale facts, and evaluation for retrieval quality.
+   * In regulated industries like healthcare, finance, and law, eviction is also a compliance question, since data retention requirements can make aggressive pruning legally problematic, and over-eager forgetting can create as much risk as never forgetting.
+   * The patterns here are the foundation; the operational work is its own project.
+
+* Whether you apply memory compression or forgetting depends on your use case and the information you need your agent to remember.
+* If an agent’s memory is filled with repetitive memories, forgetting can be beneficial.
+* Compression is better suited when you have numerous similar memories with minor differences.
