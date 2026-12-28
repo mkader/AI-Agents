@@ -42,8 +42,7 @@ sequenceDiagram
     %% PHASE 2: INTERACTION & HYBRID WORKFLOW
     %% ==========================================
     loop While user_input not in ('exit', 'quit')
-        User->>App: Enter user_input
-        App->>App: Runner.run(agent, user_input)
+        App->>App: Enter user_input, Runner.run(agent, user_input)
 
         %% Step 1 & 2: Semantic Search
         rect 
@@ -87,6 +86,6 @@ sequenceDiagram
         %% Step 5: Synthesis & Output
         LLM-->>App: Final response ("Remembering..." + semantic & graph synthesis)
         App->>App: Iterate response.new_items (print tool_call_item & tool_call_output_item)
-        App-->>User: Print response.final_output
+        App-->>App: Print response.final_output
     end
 ```
