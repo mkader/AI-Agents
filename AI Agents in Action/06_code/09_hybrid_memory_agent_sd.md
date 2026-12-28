@@ -1,7 +1,6 @@
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User
     participant App as Python App<br/>(main / Agent / Runner)
     participant LLM as Azure OpenAI<br/>(gpt-4.1)
     participant MemMCP as memory_srv<br/>(server-memory MCP)
