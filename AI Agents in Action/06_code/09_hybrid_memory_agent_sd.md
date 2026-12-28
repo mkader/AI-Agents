@@ -89,15 +89,4 @@ sequenceDiagram
         App->>App: Iterate response.new_items (print tool_call_item & tool_call_output_item)
         App-->>User: Print response.final_output
     end
-
-    %% ==========================================
-    %% PHASE 3: SHUTDOWN
-    %% ==========================================
-    rect
-        Note over User, ChromaMCP: Phase 3: Exit & Cleanup
-        User->>App: "exit" / "quit" / Ctrl+C
-        App->>MemMCP: Close stdio & terminate process
-        App->>Wrapper: Close stdio & terminate wrapper
-        Wrapper->>ChromaMCP: Terminate child chroma-mcp process (no orphans)
-    end
 ```
