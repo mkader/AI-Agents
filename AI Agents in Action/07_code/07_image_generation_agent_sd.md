@@ -1,21 +1,17 @@
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User
     participant Script as Python Script (main.py)
     participant SDK as Agents SDK (Runner / Trace)
     participant AzureLLM as Azure OpenAI Responses API<br/>(LLM_DEPLOYMENT / GPT-4.1)
     participant AzureImg as Azure Image Deployment<br/>(IMAGE_DEPLOYMENT / gpt-image-1.5)
     participant LocalOS as Local Filesystem & OS Viewer
 
-    Note over Script: Setup Phase
-    Script->>Script: load_dotenv() & read AZURE_OPENAI_* env vars
-    Script->>Script: Init AsyncOpenAI(base_url=".../openai/v1/",<br/>headers={"x-ms-oai-image-generation-deployment": IMAGE_DEPLOYMENT,<br/>"api_version": "preview"})
+    Note over Script: Setup Phase, InitAsyncOpenAI
     Script->>SDK: Wrap client in OpenAIResponsesModel(LLM_DEPLOYMENT)
     Script->>SDK: Create Agent(instructions=STYLE_GUIDELINES,<br/>tools=[ImageGenerationTool(quality="high", size="1536x1024")])
 
     Note over Script,AzureImg: Execution Phase
-    User->>Script: Run asyncio.run(main())
     Script->>SDK: Enter trace("Image generation")
     Script->>SDK: await Runner.run(agent, "an agent generating an image")
     activate SDK
@@ -36,8 +32,7 @@ sequenceDiagram
     SDK-->>Script: Return RunResult (close trace span)
     deactivate SDK
 
-    Note over Script,LocalOS: Output Phase
-    Script->>User: print(result.final_output)
+    Note over Script,LocalOS: Output Phase, print(result.final_output)
 
     loop For each item in result.new_items
         opt item.type == "tool_call_item" and raw_item.type == "image_generation_call"
