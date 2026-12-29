@@ -47,4 +47,4 @@ sequenceDiagram
             LocalOS-->>User: Display generated PNG image
         end
     end
-'''
+```
