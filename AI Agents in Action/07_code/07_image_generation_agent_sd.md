@@ -39,7 +39,7 @@ sequenceDiagram
             Script->>LocalOS: os.makedirs("gen_images", exist_ok=True)
             Script->>LocalOS: base64.b64decode(img_result) -> write<br/>"gen_images/agent_image_generation.png"
             Script->>LocalOS: open_file(image_path)<br/>(open / os.startfile / xdg-open)
-            LocalOS-->>User: Display generated PNG image
+            LocalOS-->>Script: Display generated PNG image
         end
     end
 ```
