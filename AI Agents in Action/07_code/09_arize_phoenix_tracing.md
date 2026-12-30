@@ -66,6 +66,9 @@ endless mirrors reflecting
 until base case dawns.
 ```
 
+ <img width="950" height="500" alt="image" src="https://github.com/user-attachments/assets/b00fdeb4-bb6a-4ccf-afa9-c68a6f7d47ce" />
+ <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/8391206c-8943-462f-9114-a1443dc0e6a5" />
+ 
 ```mermaid
 sequenceDiagram
     autonumber
@@ -105,3 +108,4 @@ sequenceDiagram
     OTel->>Phoenix: Export OTLP spans via HTTP<br/>(http://localhost:6006/v1/traces, project="agents")
     Phoenix-->>Script: Traces & LLM spans viewable in Phoenix UI (http://localhost:6006)
 ```
+
