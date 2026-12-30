@@ -161,7 +161,7 @@ providers themselves often run several thousand tokens.
 * To handle more complex output, we will use an agent to evaluate and score the benchmark.
   * Listing 7.5 shows the addition of an agent evaluator that outputs a strongly typed pass/fail result and includes instructions for performing the evaluation.
 
-  <img width="81450" height="350" alt="image" src="https://github.com/user-attachments/assets/9567a186-cf65-4a48-91a9-f1eed29a9018" />
+  <img width="450" height="350" alt="image" src="https://github.com/user-attachments/assets/9567a186-cf65-4a48-91a9-f1eed29a9018" />
 
 * Next, Code changes to our agent evaluation loop by adding the agent evaluator, as shown in listing 7.6.
   * This dictionary, converted to a string, is used as input to the evaluation agent to guide its response.
@@ -185,7 +185,11 @@ providers themselves often run several thousand tokens.
 
 * The retry ceiling is a real architectural decision, not a casual heuristic.
   * What happens on the fourth attempt determines whether the system fails safely or becomes a hidden source of bad output.
-  * Common patterns include returning a static fallback response with an apology, escalating to a human reviewer for outputs above a certain stakes threshold, returning the best of the failed attempts with a confidence flag, or surfacing an explicit “could not produce acceptable output” error to the calling system.
+  * Common patterns include
+  	* returning a static fallback response with an apology,
+	* escalating to a human reviewer for outputs above a certain stakes threshold,
+	* returning the best of the failed attempts with a confidence flag,
+	* or surfacing an explicit “could not produce acceptable output” error to the calling system.
 
 * The right choice depends on context.
   * User-facing systems usually need graceful fallbacks (a generic but safe response is better than an error).
@@ -339,13 +343,13 @@ providers themselves often run several thousand tokens.
 
 * let’s go through the process of building a rubric again to evaluate a response output, 8 steps to defining a rubric as applied to our image generation example:
  * [1.Identify the purpose and objectives.] The purpose of our image-generating agent is to generate an image according to a strict set of guidelines.
-	* [2.Define criteria.] For simplicity, we will evaluate how a particular output image aligns with the following style guidelines and used previously to generate images:
-				```
-				## Style Guidelines for All Images:
-					- **Consistency**: Each image should maintain the same photographic quality with 3D-rendered elements seamlessly integrated
-				- **Color Palette**: Use a consistent scheme of blues, pu ....
-				see the above code
-				```
+* [2.Define criteria.] For simplicity, we will evaluate how a particular output image aligns with the following style guidelines and used previously to generate images:
+	```
+	## Style Guidelines for All Images:
+		- **Consistency**: Each image should maintain the same photographic quality with 3D-rendered elements seamlessly integrated
+	- **Color Palette**: Use a consistent scheme of blues, pu ....
+	see the above code
+	```
  * [3.Create a scale.] Again, keeping things simple, we will use a simple scale of 1–5 (1 is poor and 5 is excellent).
  * [4.Provide descriptions.] See the general descriptions for the rating scale shown next: Score the image on a scale of 1 to 5 using the following scale:
     * 1.**Poor**: The image does not meet the style guidelines at all.
@@ -359,8 +363,8 @@ providers themselves often run several thousand tokens.
   * [8.Review, revise, and iterate.] We will review, compare, and iterate on our profiles, rubrics, and the evaluations themselves.
 
 * This basic rubric can now be applied to evaluate the responses for our image generator.
- * We will create a critic agent that follows the rubric and grades the images.
- * It will then pass or fail each image based on the criterion score, which is 2 out of 5 according to step 4 above.
+	* We will create a critic agent that follows the rubric and grades the images.
+	* It will then pass or fail each image based on the criterion score, which is 2 out of 5 according to step 4 above.
 
 * Listing 7.12 adds the critic agent along with a vision tool (describe_image) and the means to evaluate the styles using our generated rubric.
  * This agent and the image generation agent now run in a loop.
