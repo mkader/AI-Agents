@@ -16,3 +16,10 @@ tiktoken
 chromadb 
 numpy 
 matplotlib
+
+# For tracing, monitoring, and evaluation
+arize-phoenix-otel  # The tracing client the examples import (phoenix.otel)
+arize-phoenix  python_version >= "3.12"  # The Phoenix server (phoenix serve); it fails to import on Python 3.11
+openinference-instrumentation
+openinference-instrumentation-openai-agents
+openinference-instrumentation-openai
