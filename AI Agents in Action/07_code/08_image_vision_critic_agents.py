@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from openai import AsyncAzureOpenAI, AsyncOpenAI
 from agents import Agent, Runner, OpenAIChatCompletionsModel, OpenAIResponsesModel, ImageGenerationTool, trace, function_tool
 from pydantic import BaseModel
+from pathlib import Path
 
 load_dotenv()
 
@@ -55,7 +56,6 @@ azure_llm_model = OpenAIResponsesModel(
 
 llm_model = azure_llm_model
 
-
 def open_file(path: str) -> None:
     if sys.platform.startswith("darwin"):
         subprocess.run(["open", path], check=False)  # macOS
@@ -72,7 +72,7 @@ def encode_image(image_path):
         return base64.b64encode(image_file.read()).decode("utf-8")
 
 @function_tool
-def describe_image(image_path: str, prompt: str) -> str:
+async def describe_image(image_path: str, prompt: str) -> str:
     """Describe the image using the GPT-5 model.
     Args:
         image_path (str): Path to the image file.
@@ -80,11 +80,24 @@ def describe_image(image_path: str, prompt: str) -> str:
     Returns:
         str: Description of the image.
     """
-    client = OpenAI()
-    base64_image = encode_image(image_path)
+    #client = OpenAI()
+    # Resolve and validate image path
+    image_path = Path(image_path).resolve()
 
-    response = client.responses.create(
-        model=llm_model,
+    if not image_path.is_file():
+        raise FileNotFoundError(
+            f"Image does not exist: {image_path}"
+        )
+
+    print(f"[DEBUG] Reading image: {image_path}")
+
+    # Encode image
+    base64_image = encode_image(str(image_path))
+
+    print("[DEBUG] Image encoded successfully")
+
+    response = await azure_client.responses.create(
+        model=LLM_DEPLOYMENT,
         input=[
             {
                 "role": "user",
@@ -92,12 +105,15 @@ def describe_image(image_path: str, prompt: str) -> str:
                     {"type": "input_text", "text": "what's in this image?"},
                     {
                         "type": "input_image",
-                        "image_url": f"data:image/jpeg;base64,{base64_image}",
+                        "image_url": f"data:image/png;base64,{base64_image}",
                     },
                 ],
             }  # type: ignore
         ],
     )
+
+    print("[DEBUG] Azure image analysis completed")
+
     return response.output_text
 
 
@@ -161,7 +177,7 @@ based on the provided specific criteria and style guidelines.
     )
 
     image_description = "an agent generating an image"
-    image_name = "08_agent_image_generation"
+    image_name = "agent_image_generation"
     feedback = ""
 
     with trace("Image generation"):
@@ -180,7 +196,16 @@ based on the provided specific criteria and style guidelines.
                     and (img_result := item.raw_item.result)
                 ):
                     os.makedirs("gen_images", exist_ok=True)
-                    image_path = os.path.join("gen_images", f"{image_name}.png")
+                    
+                    BASE_DIR = Path(__file__).resolve().parent
+                    IMAGE_DIR = BASE_DIR / "gen_images"
+
+                    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+                    image_path = IMAGE_DIR / f"{image_name}.png"
+                    
+                    #image_path = os.path.join("gen_images", f"{image_name}.png")
+                    
+                    print(f"Saving image to: {image_path}")
                     with open(image_path, "wb") as img_file:
                         img_file.write(base64.b64decode(img_result))
             critique_result = await Runner.run(
@@ -197,3 +222,23 @@ based on the provided specific criteria and style guidelines.
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+'''
+Generating image with description: an agent generating an image 
+Here is an illustration of a cute, approachable AI robot agent in a futuristic workspace, generating an image on a holographic screen. The scene incorporates soft blues, purples, pops of gold, warm lighting, and an optimistic, educational mood, as described.
+Saving image to: C:\ai\ai_agents_in_action\gen_images\agent_image_generation.png
+[DEBUG] Reading image: C:\ai\ai_agents_in_action\gen_images\agent_image_generation.png
+[DEBUG] Image encoded successfully
+[DEBUG] Azure image analysis completed
+Critique eval: False
+Generating image with description: an agent generating an image The image strongly adheres to the provided style guidelines. The robot is cute and approachable, with a distinct and appealing design. The color palette is consistent, using blues with pops of gold (the glowing lightbulb) and other accent colors. Lighting is warm and professional, creating an inviting, slightly futuristic mood. The semi-transparent digital screen (infographic element) is integrated well, providing clear context without overwhelming the main subject. The iconography (light bulb for idea) is universally recognizable, and the mood is optimistic and educational. Minor room for improvement: ensure more diverse accent hues for extra visual interest and potentially vary the distinctness among robot "family" members if multiple are present in future scenes. Score: 4 (Very Good).
+Thank you for your detailed feedback! Here’s how I’d address the minor improvement points:
+
+**1. Diverse Accent Hues:**  
+Future images will incorporate a wider range of accent hues—adding subtle pops of green, magenta, or orange along with the blues/golds to increase visual interest while maintaining palette harmony.
+
+**2. Robot Family Distinctness:**  
+If multiple robots are present, I’ll ensure each has a unique silhouette, facial features, and accessories (e.g., different antenna shapes, screen displays, or body proportions) while still maintaining a cohesive “family” resemblance.
+
+Would you like an updated image now that incorporates these suggestions, or would you like to provide further direction?
+'''
