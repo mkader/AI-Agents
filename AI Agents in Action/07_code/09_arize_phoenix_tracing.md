@@ -78,8 +78,7 @@ sequenceDiagram
     Note over Phoenix: Pre-requisite: docker run -p 6006:6006 -p 4317:4317 arizephoenix/phoenix:latest
 
     Note over Script,Phoenix: 1. Initialization & Instrumentation Setup
-    Script->>Script: load_dotenv() & init AsyncAzureOpenAI<br/>(deployment, endpoint, api_version="2025-03-01-preview")
-    Script->>SDK: Wrap client in OpenAIChatCompletionsModel(model="gpt-4.1")
+        Script->>SDK: Wrap client in OpenAIChatCompletionsModel(model="gpt-4.1")
     Script->>SDK: set_trace_processors([])<br/>(disable default OpenAI cloud tracing)
     Script->>OTel: register(project_name="agents", auto_instrument=True)<br/>using PHOENIX_COLLECTOR_ENDPOINT="http://localhost:6006"
     OTel-->>SDK: Hook Agents SDK / OpenAI client calls via OpenInference
@@ -102,9 +101,7 @@ sequenceDiagram
     OTel->>OTel: End parent span & exit trace("Haiku Generator")
     deactivate SDK
 
-    Script->>User: print(result.final_output)
-
-    Note over OTel,Phoenix: 3. Trace Export & Visualization
+      Note over OTel,Phoenix: 3. Trace Export & Visualization
     OTel->>Phoenix: Export OTLP spans via HTTP<br/>(http://localhost:6006/v1/traces, project="agents")
     Phoenix-->>Script: Traces & LLM spans viewable in Phoenix UI (http://localhost:6006)
 ```
