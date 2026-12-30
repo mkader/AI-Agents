@@ -66,7 +66,6 @@ endless mirrors reflecting
 until base case dawns.
 ```
 
-```
 ```mermaid
 sequenceDiagram
     autonumber
