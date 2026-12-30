@@ -84,7 +84,7 @@ sequenceDiagram
     OTel-->>SDK: Hook Agents SDK / OpenAI client calls via OpenInference
     Script->>SDK: Create Agent(name="Assistant", model=llm_model)
 
-    Note over User,Azure: 2. Agent Execution Phase
+    Note over Azure: 2. Agent Execution Phase
     Script->>SDK: Enter with trace("Haiku Generator")
     Script->>SDK: await Runner.run(agent, "Write a haiku about recursion...")
     activate SDK
