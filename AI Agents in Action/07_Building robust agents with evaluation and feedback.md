@@ -342,92 +342,89 @@ providers themselves often run several thousand tokens.
 	* The rubric is only as good as the criteria you include.
 
 * let’s go through the process of building a rubric again to evaluate a response output, 8 steps to defining a rubric as applied to our image generation example:
- * [1.Identify the purpose and objectives.] The purpose of our image-generating agent is to generate an image according to a strict set of guidelines.
-* [2.Define criteria.] For simplicity, we will evaluate how a particular output image aligns with the following style guidelines and used previously to generate images:
-	```
-	## Style Guidelines for All Images:
-		- **Consistency**: Each image should maintain the same photographic quality with 3D-rendered elements seamlessly integrated
-	- **Color Palette**: Use a consistent scheme of blues, pu ....
-	see the above code
-	```
- * [3.Create a scale.] Again, keeping things simple, we will use a simple scale of 1–5 (1 is poor and 5 is excellent).
- * [4.Provide descriptions.] See the general descriptions for the rating scale shown next: Score the image on a scale of 1 to 5 using the following scale:
-    * 1.**Poor**: The image does not meet the style guidelines at all.
-    * 2.**Fair**: The image meets some of the style guidelines but has significant issues.
-    * 3.**Good**: The image meets most of the style guidelines but has minor issues.
-    * 4.**Very Good**: The image meets all the style guidelines with only a few minor issues.
-    * 5.**Excellent**: The image meets all the style guidelines perfectly. Pass the image if it scores 2 or higher, otherwise fail it.
-  * [5.Apply the rubric.] At this stage, with the rubric assigned, it is an excellent exercise to evaluate generated images against the rubric manually.
-  * [6.Calculate the total score.] For our rubric, we will take an overall score across all criteria. You could also score each element and use a combined or average score for evaluation.
-  * [7.Ensure evaluation consistency.] Asking the LLM to grade and then pass/fail provides more consistent results than just asking for a pass/fail.
-  * [8.Review, revise, and iterate.] We will review, compare, and iterate on our profiles, rubrics, and the evaluations themselves.
+	* [1.Identify the purpose and objectives.] The purpose of our image-generating agent is to generate an image according to a strict set of guidelines.
+	* [2.Define criteria.] For simplicity, we will evaluate how a particular output image aligns with the following style guidelines and used previously to generate images:
+		```
+		## Style Guidelines for All Images:
+			- **Consistency**: Each image should maintain the same photographic quality with 3D-rendered elements seamlessly integrated
+		- **Color Palette**: Use a consistent scheme of blues, pu ....
+		see the above code
+		```
+	* [3.Create a scale.] Again, keeping things simple, we will use a simple scale of 1–5 (1 is poor and 5 is excellent).
+	* [4.Provide descriptions.] See the general descriptions for the rating scale shown next: Score the image on a scale of 1 to 5 using the following scale:
+		* 1.**Poor**: The image does not meet the style guidelines at all.
+		* 2.**Fair**: The image meets some of the style guidelines but has significant issues.
+		* 3.**Good**: The image meets most of the style guidelines but has minor issues.
+		* 4.**Very Good**: The image meets all the style guidelines with only a few minor issues.
+		* 5.**Excellent**: The image meets all the style guidelines perfectly. Pass the image if it scores 2 or higher, otherwise fail it.
+	* [5.Apply the rubric.] At this stage, with the rubric assigned, it is an excellent exercise to evaluate generated images against the rubric manually.
+	* [6.Calculate the total score.] For our rubric, we will take an overall score across all criteria. You could also score each element and use a combined or average score for evaluation.
+	* [7.Ensure evaluation consistency.] Asking the LLM to grade and then pass/fail provides more consistent results than just asking for a pass/fail.
+	* [8.Review, revise, and iterate.] We will review, compare, and iterate on our profiles, rubrics, and the evaluations themselves.
 
 * This basic rubric can now be applied to evaluate the responses for our image generator.
 	* We will create a critic agent that follows the rubric and grades the images.
 	* It will then pass or fail each image based on the criterion score, which is 2 out of 5 according to step 4 above.
 
 * Listing 7.12 adds the critic agent along with a vision tool (describe_image) and the means to evaluate the styles using our generated rubric.
- * This agent and the image generation agent now run in a loop.
- * The loop is controlled by whether the critic passes or fails the generated image’s style.
- * The loop continues as long as the critic fails the output image.
+	* This agent and the image generation agent now run in a loop.
+	* The loop is controlled by whether the critic passes or fails the generated image’s style.
+	* The loop continues as long as the critic fails the output image.
 
   <img width="350" height="450" alt="image" src="https://github.com/user-attachments/assets/6e31a3cb-f773-4ac6-824a-6b3fb1867c41" />
 
- * According to our rubric defined previously, we require a score of 2 out of 5 or higher to pass.
-  * This is a low bar set deliberately for the demonstration: the critic passes most images easily and the loop runs to completion in reasonable time.
-  * Raising the threshold to 3 or 4 would cause the critic to fail most images and the loop could run indefinitely or hit its retry ceiling.
+* According to our rubric defined previously, we require a score of 2 out of 5 or higher to pass.
+	* This is a low bar set deliberately for the demonstration: the critic passes most images easily and the loop runs to completion in reasonable time.
+	* Raising the threshold to 3 or 4 would cause the critic to fail most images and the loop could run indefinitely or hit its retry ceiling.
 
 * In production, this threshold is a critical design decision with real consequences.
- * A threshold set too low ships output to users that fails quality standards.
- * A threshold set too high causes most outputs to fail evaluation, which either burns retry budgets, escalates everything to humans, or starves the system of acceptable responses.
- * The right threshold depends on the cost of a false positive (passing bad output) versus a false negative (failing acceptable output) for the specific application.
+	* A threshold set too low ships output to users that fails quality standards.
+	* A threshold set too high causes most outputs to fail evaluation, which either burns retry budgets, escalates everything to humans, or starves the system of acceptable responses.
+	* The right threshold depends on the cost of a false positive (passing bad output) versus a false negative (failing acceptable output) for the specific application.
 
 * Calibrating the threshold is part of the rubric validation work covered earlier.
- * Score a sample of outputs against the rubric, have humans label which ones should have passed and which should have failed, and set the threshold at the score where the agreement between rubric scores and human judgment is highest.
- * Revalidate the threshold whenever the rubric, the agent, or the underlying model changes.
+	* Score a sample of outputs against the rubric, have humans label which ones should have passed and which should have failed, and set the threshold at the score where the agreement between rubric scores and human judgment is highest.
+	* Revalidate the threshold whenever the rubric, the agent, or the underlying model changes.
 
 * The same principles we used to build the critic agent here can be applied to other use cases where the output is generated and varies widely.
- * Even with that variation, we can establish rubrics that allow critical agents to evaluate complex outputs such as images, reports, graphs, and other complicated examples.
+	* Even with that variation, we can establish rubrics that allow critical agents to evaluate complex outputs such as images, reports, graphs, and other complicated examples.
 
 ##  Phoenix for evaluation and feedback
 * The default OpenAI Dashboard Traces page can be beneficial, but as your agent development and systems mature, you need more functionality.
- * [Arize Phoenix] is an excellent open source, it tracks token usage and costs, tool usage, latency, user sessions, metrics, and, of course, agents.
- * It can also be invaluable for diagnosing complex bugs within an agent process.
- * Without trace-level observability, it’s almost impossible to debug or improve complex agent flows at scale.
+	* [Arize Phoenix] is an excellent open source, it tracks token usage and costs, tool usage, latency, user sessions, metrics, and, of course, agents.
+	* It can also be invaluable for diagnosing complex bugs within an agent process.
+	* Without trace-level observability, it’s almost impossible to debug or improve complex agent flows at scale.
 
 * On top of all that, it provides mechanisms to track and evaluate agent prompts, models, and other factors.
- * It also offers quick connectivity for most agent platforms, including the OpenAI Agents SDK.
- * Figure 7.6 provides an overview of Arize Phoenix, showing the tracing, tracking, and evaluations it can perform.
+	* It also offers quick connectivity for most agent platforms, including the OpenAI Agents SDK.
+	* Figure 7.6 provides an overview of Arize Phoenix, showing the tracing, tracking, and evaluations it can perform.
 
 * Phoenix provides the ability to trace and track usage across all your agents, as well as capture and record agent activity.
- * After capturing activity, you can quickly and easily create experiments and evaluators based on metadata and annotations or customize them to your use case.
- * If you are a serious agent engineer, it is highly recommended that you include Phoenix in your set of tracing, evaluation, and development tools.
+	* After capturing activity, you can quickly and easily create experiments and evaluators based on metadata and annotations or customize them to your use case.
+	* If you are a serious agent engineer, it is highly recommended that you include Phoenix in your set of tracing, evaluation, and development tools.
 
  <img width="450" height="400" alt="image" src="https://github.com/user-attachments/assets/0ee3c391-1d84-412b-a600-9e376b290052" />
 
 ###  Connecting to Phoenix
 * Phoenix uses the underlying OpenTelemetry tracing mechanism that OpenAI Agents and other agent platforms use by default.
- * In most cases, encounter documentation challenges or package conflicts, but fortunately, GPT-5 or other top-tier models can help resolve these problems.
-
- ```
- #docker run -it --rm -p 6006:6006 -p 4317:4317 arizephoenix/phoenix:latest
- ```
+	* In most cases, encounter documentation challenges or package conflicts, but fortunately, GPT-5 or other top-tier models can help resolve these problems.
+	 ```  #docker run -it --rm -p 6006:6006 -p 4317:4317 arizephoenix/phoenix:latest  ```
 
 * Listing 7.13 provides the basic code to connect to Phoenix and start tracing.
- * In this code, we first clear the default OpenAI trace processors by setting set_trace_processors to an empty list.
- * Then we add the Phoenix trace provider and trace the agent with the agent’s trace function.
- * We also set the name of the agent or agent workflow we want to track.
+	* In this code, we first clear the default OpenAI trace processors by setting set_trace_processors to an empty list.
+	* Then we add the Phoenix trace provider and trace the agent with the agent’s trace function.
+	* We also set the name of the agent or agent workflow we want to track.
 
  <img width="450" height="400" alt="image" src="https://github.com/user-attachments/assets/5c7048be-279e-4203-9fa6-384be0120fe1" />
 
 * You can have one or more agents within the trace function, which lets you track agents and agent workflows.
- * run Phoenix as a local Docker container, listing 7.13 browser to http://localhost:6006 and click the Agents project.
- * You should see the dashboard view shown in figure 7.7 , refresh your browser, and it should appear.
+	* run Phoenix as a local Docker container, listing 7.13 browser to http://localhost:6006 and click the Agents project.
+	* You should see the dashboard view shown in figure 7.7 , refresh your browser, and it should appear.
 
  <img width="550" height="350" alt="image" src="https://github.com/user-attachments/assets/89e6fef5-a0b0-4af9-b913-7989b18aedfb" />
 
 * From the Projects page, you can select View Traces, Sessions, Metrics, and Config.
- * On the Traces page, you can drill into the agent workflow, agent, and LLM responses to view latency, token usage, and the raw responses sent to the LLM.
+	* On the Traces page, you can drill into the agent workflow, agent, and LLM responses to view latency, token usage, and the raw responses sent to the LLM.
 
  <img width="950" height="500" alt="image" src="https://github.com/user-attachments/assets/b00fdeb4-bb6a-4ccf-afa9-c68a6f7d47ce" />
  <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/8391206c-8943-462f-9114-a1443dc0e6a5" />
@@ -436,17 +433,17 @@ providers themselves often run several thousand tokens.
 
 ### Adding metadata and session tracking
 * Listing 7.14 shows how to add metadata and session tracking to an agent or agent workflow.
- * Here, we add metadata to the agent and LLM traces and track a session.
- * We add using_session and using_metadata in a with block so they attach to all internal traces.
- * Make sure to keep the agent trace block inside any other tracing.
+	* Here, we add metadata to the agent and LLM traces and track a session.
+	* We add using_session and using_metadata in a with block so they attach to all internal traces.
+	* Make sure to keep the agent trace block inside any other tracing.
 
  <img width="500" height="350" alt="image" src="https://github.com/user-attachments/assets/01594012-fe19-42ba-a739-560cdebaebd5" />
 
 * figure 7.8, to see the Metadata column, open the Columns selector in the top right, select the Metadata column, and turn other columns on or off.
- * When the Metadata column is visible, you can click it to expand a selector that lets you quickly filter the traces.
- * Selecting the Metadata column opens a selector that lets you filter on any of the fields by value or expression.
- * This can be a powerful feature for evaluating specific agent activity.
- * Still, it does require you to configure the metadata appropriate to your agent’s use case.
+	* When the Metadata column is visible, you can click it to expand a selector that lets you quickly filter the traces.
+	* Selecting the Metadata column opens a selector that lets you filter on any of the fields by value or expression.
+	* This can be a powerful feature for evaluating specific agent activity.
+	* Still, it does require you to configure the metadata appropriate to your agent’s use case.
 
   <img width="450" height="450" alt="image" src="https://github.com/user-attachments/assets/886092dd-5864-4112-816f-1c26202b8cef" />
   <img width="250" height="450" alt="image" src="https://github.com/user-attachments/assets/06a7e88f-1e91-42e4-a419-240f6aa20f56" />
@@ -455,22 +452,22 @@ providers themselves often run several thousand tokens.
 
 ### Experimenting with evaluators
 * Experimentation and evaluation are powerful features of Phoenix and can be quickly set up and run from the dashboard.
- * This is essentially the “outer loop” of TDAD, where we turn real traces into datasets, run evaluators on them, and feed the results back into prompts, tools, and policies.
- * Before evaluating, we need to create a dataset of spans (LLM responses). Figure 7.9 walks you through selecting and adding spans to a dataset.
- * Run 2 time the above code
+	* This is essentially the “outer loop” of TDAD, where we turn real traces into datasets, run evaluators on them, and feed the results back into prompts, tools, and policies.
+	* Before evaluating, we need to create a dataset of spans (LLM responses). Figure 7.9 walks you through selecting and adding spans to a dataset.
+	* Run 2 time the above code
 
  <img width="750" height="450" alt="image" src="https://github.com/user-attachments/assets/43d33bfe-697d-4f70-8049-2333ddf54049" />
 
 * After adding spans to a dataset by selecting them and then clicking Add to Dataset, you’ll be prompted to create a new dataset.
- * Use the default name, and click Create Dataset.
- * After the dataset is created, a green pop-up will appear in the lower-right corner.
- * Click View Dataset, and you’ll see a page like the one shown in figure 7.10.
+	* Use the default name, and click Create Dataset.
+	* After the dataset is created, a green pop-up will appear in the lower-right corner.
+	* Click View Dataset, and you’ll see a page like the one shown in figure 7.10.
 
  <img width="650" height="450" alt="image" src="https://github.com/user-attachments/assets/a9144111-972f-4464-abd9-bc6892d4c8c0" />
 
- * Click "+ Experiment" -> Run Via SDK -> Copy python code to execute
-  * The code provides a simple example of a basic task and evaluator you can run on all the spans in your dataset.
-  * Generally, you will want to evaluate LLM responses, but you could also use tool calls, handoffs, and other custom spans you add.
+* Click "+ Experiment" -> Run Via SDK -> Copy python code to execute
+	* The code provides a simple example of a basic task and evaluator you can run on all the spans in your dataset.
+	* Generally, you will want to evaluate LLM responses, but you could also use tool calls, handoffs, and other custom spans you add.
 
    <img width="750" height="350" alt="image" src="https://github.com/user-attachments/assets/3f4765d2-db4a-49fe-8912-d96eec3efd70" />
    <img width="400" height="450" alt="image" src="https://github.com/user-attachments/assets/6bc981bd-3501-44de-a397-4908f2cf19ad" />
@@ -482,30 +479,30 @@ providers themselves often run several thousand tokens.
 
 ### Providing feedback with annotations
 * Phoenix also provides a powerful mechanism for tracking feedback using annotations.
- * This feedback can be added later through code or tracked directly through the Phoenix dashboard.
- * Before using this feature, though, we must create a set of annotations, as shown in figure 7.11.
+	* This feedback can be added later through code or tracked directly through the Phoenix dashboard.
+	* Before using this feature, though, we must create a set of annotations, as shown in figure 7.11.
 
 * After we create the annotation, we can use it by returning to the Traces page and selecting a span we want to mark with the annotation.
- * In most cases, you will again want to attach annotations to spans that capture LLM responses.
- * Figure 7.12 shows how to add an annotation to a span with an LLM response.
+	* In most cases, you will again want to attach annotations to spans that capture LLM responses.
+	* Figure 7.12 shows how to add an annotation to a span with an LLM response.
 
  <img width="550" height="350" alt="image" src="https://github.com/user-attachments/assets/f8717b45-c0b4-42db-822e-a8ccf072f286" />
  <img width="550" height="350" alt="image" src="https://github.com/user-attachments/assets/a8426b65-a8e6-43cf-9b1f-da101a5d1731" />
  <img width="1000" height="350" alt="image" src="https://github.com/user-attachments/assets/fea4fd8f-6514-4c12-85c2-ec18cff54fe4" />
 
 * Annotations let internal reviewers (developers, QA, domain experts) attach structured labels to specific spans or traces, marking things like “incorrect tool selection,” “good response,” “needs review,” or any custom label that fits your evaluation needs.
- * These annotations get stored alongside the trace data and become queryable signals you can use later.
+	* These annotations get stored alongside the trace data and become queryable signals you can use later.
 
 * The payoff is that annotations turn ad hoc judgment into structured data.
- * A developer noticing that the agent picked the wrong tool can flag the span, and later you can pull every span flagged with that label, compare them against the unflagged spans, and look for patterns (does it happen on long prompts, with specific tools, after certain types of user queries).
- * Filtering the trace dashboard by annotation lets you crossreference quality labels against operational metrics like latency, cost, and token usage to see whether bad responses correlate with specific cost or performance patterns.
+	* A developer noticing that the agent picked the wrong tool can flag the span, and later you can pull every span flagged with that label, compare them against the unflagged spans, and look for patterns (does it happen on long prompts, with specific tools, after certain types of user queries).
+	* Filtering the trace dashboard by annotation lets you crossreference quality labels against operational metrics like latency, cost, and token usage to see whether bad responses correlate with specific cost or performance patterns.
 
 * This is also how informal review becomes a dataset over time.
- * Spans flagged “incorrect” across many sessions become a regression test set: rerun the agent against those inputs after a prompt change and see whether the new version handles them correctly.
- * Without annotation, the same observations live in Slack threads and meeting notes and never become reusable evaluation material.
+	* Spans flagged “incorrect” across many sessions become a regression test set: rerun the agent against those inputs after a prompt change and see whether the new version handles them correctly.
+	* Without annotation, the same observations live in Slack threads and meeting notes and never become reusable evaluation material.
 
 * Incorporating the principles and patterns of evaluation and feedback into your agent development and production cycle not only improves the quality of those agents but also increases their robustness.
- * As a golden rule, you should never promote agents into production systems unless you employ evaluation and feedback patterns.
+	* As a golden rule, you should never promote agents into production systems unless you employ evaluation and feedback patterns.
 
 
 
