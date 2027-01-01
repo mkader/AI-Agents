@@ -57,91 +57,44 @@
   <img width="700" height="450" alt="image" src="https://github.com/user-attachments/assets/add85757-c2ab-4ebc-94e0-4d6d5399be49" />
 
 * OpenAI Agents SDK (RealtimeAgent and RealtimeSession) 01_embedded_agent_speech_openai.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_openai.html)
-
-##### Using Azure Open AI Native WebRTC OR RealtimeSession Agent
-  ```
-  Azure OpenAI Realtime (gpt-realtime-2.1-mini)
-  
-  Files
-  - azure-realtime.html: converted version of the supplied HTML; the original CSS and layout are retained.
-  - azure-realtime-server.mjs: Express backend that creates a short-lived Azure Realtime client secret.
-  
-  Setup
-  1. Create a folder with this structure:
-     project/
-       server.mjs
-       .env
-       public/index.html
-  2. Copy azure-realtime-server.mjs to project/server.mjs.
-  3. Copy azure-realtime.html to project/public/index.html.
-  4. Create .env with:
-     AZURE_OPENAI_ENDPOINT=https://YOUR-RESOURCE.openai.azure.com
-     AZURE_OPENAI_API_KEY=YOUR_AZURE_API_KEY
-     AZURE_OPENAI_DEPLOYMENT=gpt-realtime-2.1-mini
-     PORT=3000
-     Note: AZURE_OPENAI_DEPLOYMENT must be your exact Azure deployment name. It can differ from the model name.
-  5. Run: npm init -y && npm install express dotenv
-  6. Set package.json to include \"type\": \"module\"
-  7. Run: node server.mjs
-  8. Open http://localhost:3000. For the static file route to work, ensure it is at public/index.html.
-  
-  Security
-  - Do not put the Azure API key in browser code.
-  - Protect the token endpoint with your application's authentication and rate limiting before production use.
-  - Use HTTPS outside localhost.  
-  ```
-
-* To convert your existing JavaScript from the OpenAI Agents Realtime SDK to Azure OpenAI Realtime API using gpt-realtime-2.1-mini, you need to change the connection architecture.
-  * The important differences are:
-    1. Use your Azure OpenAI endpoint instead of the OpenAI endpoint.
-    2. Use your Azure deployment name (gpt-realtime-2.1-mini, assuming that is the deployment name).
-    3. Authenticate using an Azure-issued ephemeral client secret.
-    4. Connect using WebRTC.
-    5. Use the Azure Realtime API for audio, transcription, text messages, and interruption.
-    6. You no longer need RealtimeAgent or RealtimeSession from @openai/agents-realtime
-  * Backend – Node.js (server.js), This backend creates the ephemeral token. It keeps your Azure API key out of the browser.
-  * Frontend – Replace your existing script, it uses native browser WebRTC instead of the OpenAI Agents SDK. It supports:
-    - Microphone input and automatic speech detection.
-    - AI voice responses through speakers.
-    - Text chat.
-    - Conversation history.
-    - Stop/interruption.
-    - Connect and disconnect.
-    - Azure deployment selection and voice selection.
-  * index.html calls server.mjs using JavaScript's fetch() function over HTTP.
-    * You do not import server.mjs into HTML. Instead, Node.js runs the server, and the browser sends an HTTP request to it.
-  
-  <img width="500" height="250" alt="image" src="https://github.com/user-attachments/assets/d45598f6-aed1-4439-9641-5a5e639b102f" />
-
-  | Feature	  | 01_embedded_agent_speech_openai.html	| Proposed Azure version(01_embedded_agent_speech_openai.html) | Purpose
-  | - | - | - | -
-  | Agent	| RealtimeAgent	| No Agent object | manages the assistant.
-  | Session	| RealtimeSession	| RTCPeerConnection | manages the voice conversation.
-  | MCP connection	| MCPServerStreamableHttp	| Azure native MCP configuration | connects the agent to your MCP server.
-  | Tool execution	| Agents SDK	| Azure Realtime service
-  | Audio transport	| Managed by Agents SDK | Native WebRTC
-  | Token | Pasted ephemeral key	| Backend-generated Azure token
-
-* Can we use RealtimeAgent with Azure OpenAI?
-  * Yes. The Agents SDK supports Azure OpenAI Realtime connections. We can preserve the structure of your original file:
-    1. server.js generates an Azure ephemeral client token.
-    2. index_mcp_openai.html creates a RealtimeAgent.
-    3. The agent connects to the Azure Realtime deployment using RealtimeSession.
-    4. The session connects to your MCP server.
-    5. The Agent SDK manages the agent's tools and conversation.
-
-* There is one important distinction: we need to decide whether MCP is managed by the Agents SDK (MCPServerStreamableHttp) or configured as a native Azure Realtime MCP tool.
-  * These are two different integration approaches.
-
-* My recommendation
-  * Keep your original Agent-based design. It makes sense if you want to continue using the Agents SDK and its agent/tool abstractions.
-  * I would update server.js to generate the Azure token and connection details, and update 01_embedded_agent_speech_aoai_webnative.html to use RealtimeAgent and RealtimeSession with Azure credentials.
-
-*  In short: I removed the Agent because I chose the simpler native WebRTC approach, not because Azure requires us to remove it.
-
+* AOAI Agents SDK (RealtimeAgent and RealtimeSession) 01_embedded_agent_speech_aoai.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_aoai.html)
 * Native WebRTC 01_embedded_agent_speech_aoai_webnative.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_aoai_webnative.html)
 
 * Another version of the application (01_embedded_agent_speech_mcp.html) is provided in the chapter source folder.
   * It demonstrates providing the agent with an MCP server.
   * You can use any remote MCP server, even one that requires authentication, because the interface provides an option to supply an access token.
+* 02_embedded_agent_speech_mcp_aoai.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/02_embedded_agent_speech_mcp_aoai.html)
 
+### Hosting agents through an API
+* hosting an agent in a web service and providing access to it through an API.
+ * Listing 8.2 shows snippets of the code that handle a POST request from the client.
+ * This pattern could be extended to wrap any agent or tool in a POST endpoint and return a simple, clean payload.
+ * The underlying agent is the image generation agent we built in chapter 7 that demonstrates the agent-critic pattern (07_image_generation_agent.py).
+ * All that code remains the same, and the listing shows only the API code. The agent code that uses the image generation tool is not shown.
+
+ <img width="400" height="300" alt="image" src="https://github.com/user-attachments/assets/0e47fc14-157d-4395-b4b9-171c74d6a52f" />
+
+* POST method because the request runs long, and the text description could be longer than a GET request would support.
+ * The generate endpoint returns an image as an array of bytes, which makes it easy to handle.
+ * We could likewise return the image as a base64 string, but the client would have to decode it.
+
+* To run this code ``` uvicorn chapter08.02_app:app --host 0.0.0.0 --port 8000 --reload ```
+* call it using the cURL commands like this
+ ```
+ curl.exe -s -X POST "http://localhost:8000/generate" `
+  -H "Content-Type: application/json" `
+  --data '{"input":"an agent generating an image"}' `
+  --output "out.png"
+
+or the PowerShell commands like this:
+ Invoke-WebRequest -Uri "http://localhost:8000/generate" `
+  -Method Post `
+  -Headers @{ "Content-Type" = "application/json"; "Accept" = "image/png" } `
+  -Body '{"input":"an agent generating an image"}' `
+  -OutFile "out.png"
+ ```
+
+* Be patient, as image generation can take some time, see out.png in the root folder.
+ * We now have an agent web service that produces images.
+
+* 03_app.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/03_app.py)
