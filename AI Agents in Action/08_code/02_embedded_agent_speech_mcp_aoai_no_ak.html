@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>OpenAI Realtime Voice Agent + MCP (Single HTML)</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="02_styles.css" />
+    <script type="importmap">
+    {
+        "imports": {
+            "@openai/agents": "https://esm.sh/@openai/agents?bundle",
+            "@openai/agents/": "https://esm.sh/@openai/agents/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <header>
+             <div class="row"> 
+                <!-- MCP config -->
+                <input id="mcpUrl" type="text" placeholder="MCP URL (Streamable HTTP), e.g. https://gitmcp.io/openai/codex"
+                    style="min-width:320px" />
+                <input id="mcpBearer" type="password" placeholder="MCP Bearer (optional)" />
+            </div> 
+            <div class="row">
+                <label class="pill">Voice</label>
+                <select id="voice">
+                    <option>alloy</option>
+                    <option>verse</option>
+                    <option>aria</option>
+                </select>
+            </div>
+            <button id="connectBtn">Connect mic</button>
+            <button id="disconnectBtn" class="secondary" disabled>Disconnect</button>
+            <div id="status" class="status">idle</div>
+        </header>
+
+        <div id="chat" class="chat" aria-live="polite"></div>
+
+        <form id="composer" class="composer" autocomplete="off">
+            <input id="textInput" placeholder="Type a message (voice works too)…" />
+            <button type="submit">Send</button>
+            <button id="stopBtn" type="button" class="secondary" title="Interrupt current reply">Stop</button>
+        </form>
+    </div>
+
+    <script type="module">
+        // Realtime (browser) + MCP (HTTP) imports as real ESM bundles.
+        import {
+            RealtimeAgent,
+            RealtimeSession
+        } from "@openai/agents/realtime";
+       
+        import {
+            hostedMcpTool
+        } from "@openai/agents";
+
+        // --- UI helpers ---
+        const $ = (s) => document.querySelector(s);
+        const chatEl = $('#chat'), statusEl = $('#status');
+        const connectBtn = $('#connectBtn'), disconnectBtn = $('#disconnectBtn'), stopBtn = $('#stopBtn');
+        const textForm = $('#composer'), textInput = $('#textInput');
+        const voiceSel = $('#voice');
+        const mcpUrlInput = $('#mcpUrl'), mcpBearerInput = $('#mcpBearer');
+
+        const addMsg = (role, text) => {
+            const div = document.createElement('div');
+            div.className = `msg ${role}`;
+            div.textContent = text;
+            chatEl.appendChild(div);
+            chatEl.scrollTop = chatEl.scrollHeight;
+        };
+        const setStatus = (t, cls = '') => { statusEl.textContent = t; statusEl.className = `status ${cls}`; };
+
+        // --- Agent & session state ---
+        const agent = new RealtimeAgent({
+            name: 'Assistant',
+            instructions: 'You are a helpful, concise voice assistant. Use tools when useful; otherwise answer directly.',
+            // We will attach MCP servers here before connecting the session.
+        });
+
+        let session = null;
+        let mcpServer = null;
+
+        function renderHistory(history) {
+            chatEl.innerHTML = '';
+            for (const item of history) {
+                if (item.type === 'message' && (item.role === 'user' || item.role === 'assistant')) {
+                    const who = item.role === 'assistant' ? 'assistant' : 'user';
+                    const pieces = Array.isArray(item.content) ? item.content : [];
+                    const txt = pieces.map(p => p?.text || p?.transcript || '').filter(Boolean).join(' ');
+                    if (txt) addMsg(who, (who === 'assistant' ? '' : 'You: ') + txt);
+                }
+            }
+        }
+
+        connectBtn.addEventListener('click', async () => {
+            if (session) return;
+
+           // 1. Get a short-lived Azure Realtime token.
+            const tokenResponse = await fetch(
+                "/api/realtime-token-only-mcp",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    cache: "no-store"
+                }
+            );
+
+            const tokenData = await tokenResponse.json();
+
+            if (!tokenResponse.ok || !tokenData.token) {
+                throw new Error(
+                    tokenData.error || "Azure token creation failed"
+                );
+            }
+            
+            const apiKey = tokenData.token;
+            if (!apiKey) {
+                return;
+            }
+
+            try {
+                // Build the Realtime session (prompts for mic; handles audio I/O).
+                session = new RealtimeSession(agent, {
+                    model: tokenData.model,
+                    config: {
+                        inputAudioTranscription: { model: 'gpt-4o-mini-transcribe' },
+                        turnDetection: { type: 'semantic_vad', eagerness: 'medium', createResponse: true, interruptResponse: true }
+                    },
+                    providerData: { voice: voiceSel.value }
+                });
+
+                session.on('history_updated', (h) => renderHistory(h));
+                session.on('audio_start', () => setStatus('speaking…', 'ok'));
+                session.on('audio_stopped', () => setStatus('connected', 'ok'));
+                session.on('tool_approval_requested', (item) => {
+                    // Optional: implement a HITL approval UI. You can call session.approve(item) or session.reject(item).
+                    addMsg('sys', `Tool approval requested: ${item.rawItem?.name || 'unknown tool'}`);
+                });
+                session.on("transport_event", (event) => {
+                    if (event.type?.startsWith("mcp_") ||
+                        event.type?.includes("mcp_call")) {
+                        console.log("MCP EVENT:", event);
+                    }
+                });
+                session.on('error', (err) => { console.error(err); setStatus(err?.message || 'error', 'err'); addMsg('sys', `Error: ${err?.message || String(err)}`); });
+
+                setStatus('connecting…');
+                // WebRTC connect + mic/speaker wiring
+                await session.connect({ 
+                    apiKey:apiKey,
+                    url: tokenData.callsUrl 
+                });
+                addMsg('sys', mcpUrl ? `Connected. MCP ready at ${mcpUrl}` : 'Connected.');
+                connectBtn.disabled = true; 
+                disconnectBtn.disabled = false;
+                voiceSel.disabled = true;
+                if (mcpUrl) { mcpUrlInput.disabled = true; mcpBearerInput.disabled = true; }
+                setStatus('connected', 'ok');
+
+            } catch (e) {
+                console.error(e);
+                addMsg('sys', `Failed to connect: ${e?.message || e}`);
+                setStatus('failed', 'err');
+                if (mcpServer) { try { await mcpServer.close(); } catch { } mcpServer = null; }
+                session = null;
+            }
+        });
+
+        disconnectBtn.addEventListener('click', async () => {
+            try {
+                await session.close();
+                console.log('Session closed successfully');
+            } catch (err) {
+                console.error('Disconnect error:', err);
+            }
+            try { if (mcpServer) await mcpServer.close(); } catch { }
+            session = null; mcpServer = null;
+            addMsg('sys', 'Disconnected.');
+            setStatus('idle');
+            connectBtn.disabled = false; 
+            disconnectBtn.disabled = true;
+            voiceSel.disabled = false;
+            mcpUrlInput.disabled = false; mcpBearerInput.disabled = false;
+        });
+
+        document.getElementById('stopBtn').addEventListener('click', () => { if (session) session.interrupt(); });
+
+        document.getElementById('composer').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = textInput.value.trim();
+            if (!text || !session) return;
+            session.sendMessage(text);
+            textInput.value = '';
+        });
+
+        addMsg('sys', 'Tip: try the public GitMCP docs server in the MCP URL field, then ask about a repo.');
+    </script>
+</body>
+
+</html>
