@@ -214,6 +214,9 @@ Security recommendations
     'approve',
     'reject'
   ]
+
+  console.log(Object.getOwnPropertyNames(Object.getPrototypeOf(mcpServer)));
+    ['constructor', 'name', 'connect', 'close', 'listTools', 'callTool', 'invalidateToolsCache']
   ```
 
 * What these methods do
@@ -225,3 +228,67 @@ Security recommendations
   | interrupt()	| Interrupt current assistant response
   | mute(true)	| Mute microphone
   | mute(false)	| Unmute microphone
+
+### MCP (server.mjs)
+* Without 
+  ```
+  tools: [
+      {
+          type: "mcp",
+          server_label: "codex",
+          server_url: "https://gitmcp.io/openai/codex",
+          require_approval: "never"
+      }
+  ]
+  ```
+  
+* Authenticaiton
+  ```
+  {
+      type: "mcp",
+      server_label: "my_mcp",
+      server_url: process.env.MCP_SERVER_URL,
+  
+      authorization: process.env.MCP_BEARER_TOKEN,
+  
+      require_approval: "never"
+  }
+  ```
+* API key authentication - If your MCP server expects a custom API key header instead:
+  ```
+  tools: [
+      {
+          type: "mcp",
+          server_label: "my_mcp",
+          server_url: process.env.MCP_SERVER_URL,
+  
+          headers: {
+              "X-API-Key": process.env.MCP_API_KEY
+          },
+  
+          require_approval: "never"
+      }
+  ]
+  ```
+  
+  * You can also use:
+  ```
+  headers: {
+      "Authorization": `Bearer ${process.env.MCP_BEARER_TOKEN}`,
+      "X-Tenant-ID": process.env.MCP_TENANT_ID
+  }
+  ```
+* ```require_approval: "never"``` means the Realtime API can call your MCP server's tools without asking the user for approval first.
+  * """always"""	Requires approval before every MCP tool call.
+
+  * When should you use each?
+  - "never" — Trusted, read-only tools, such as searching documentation or retrieving information.
+  - "always" — Tools that modify data, delete files, send emails, execute actions, or perform other sensitive operations.
+
+* Important: "never" does not mean the MCP server requires no authentication. Authentication is configured separately using authorization or headers.
+  * For your current Codex documentation MCP connection, "never" is reasonable because you're using it for information retrieval.
+  
+  <img width="400" height="250" alt="image" src="https://github.com/user-attachments/assets/d3a16c0a-a6b9-4366-af6d-7a3215578bac" />
+
+
+  
