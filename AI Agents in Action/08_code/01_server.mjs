@@ -158,9 +158,17 @@ app.post("/api/realtime-token-only-mcp", async (req, res) => {
                             type: "mcp",
                             server_label: "codex",
                             server_url: "https://gitmcp.io/openai/codex",
-                            require_approval: "never"
+                            require_approval: "never",
+                            allowed_tools: [
+                                "fetch_codex_documentation",
+                                "search_codex_documentation",
+                                "search_codex_code",
+                                "fetch_generic_url_content"
+                            ],
                         }
-                    ]
+                    ],
+                    // Force this specific MCP tool for testing
+                    tool_choice: "auto"
                 }
             })
         });
