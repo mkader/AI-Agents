@@ -106,6 +106,7 @@ Important notes
   - Agents SDK manages conversation history, tools, agent instructions, and tool execution. 
   
   * You do not need to choose one or the other.
+    
     <img width="400" height="350" alt="image" src="https://github.com/user-attachments/assets/99f0ad4c-6f67-4558-b3c0-20c4c02102ba" />
 
 3. When would I choose native WebRTC instead?
