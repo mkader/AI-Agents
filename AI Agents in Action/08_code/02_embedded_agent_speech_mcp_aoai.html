@@ -20,12 +20,6 @@
     <div class="wrap">
 
         <header>
-             <div class="row"> 
-                <!-- MCP config -->
-                <input id="mcpUrl" type="text" placeholder="MCP URL (Streamable HTTP), e.g. https://gitmcp.io/openai/codex"
-                    style="min-width:320px" />
-                <input id="mcpBearer" type="password" placeholder="MCP Bearer (optional)" />
-            </div> 
             <div class="row">
                 <label class="pill">Voice</label>
                 <select id="voice">
@@ -65,7 +59,6 @@
         const connectBtn = $('#connectBtn'), disconnectBtn = $('#disconnectBtn'), stopBtn = $('#stopBtn');
         const textForm = $('#composer'), textInput = $('#textInput');
         const voiceSel = $('#voice');
-        const mcpUrlInput = $('#mcpUrl'), mcpBearerInput = $('#mcpBearer');
 
         const addMsg = (role, text) => {
             const div = document.createElement('div');
@@ -158,11 +151,9 @@
                     apiKey:apiKey,
                     url: tokenData.callsUrl 
                 });
-                addMsg('sys', mcpUrl ? `Connected. MCP ready at ${mcpUrl}` : 'Connected.');
                 connectBtn.disabled = true; 
                 disconnectBtn.disabled = false;
                 voiceSel.disabled = true;
-                if (mcpUrl) { mcpUrlInput.disabled = true; mcpBearerInput.disabled = true; }
                 setStatus('connected', 'ok');
 
             } catch (e) {
@@ -188,7 +179,6 @@
             connectBtn.disabled = false; 
             disconnectBtn.disabled = true;
             voiceSel.disabled = false;
-            mcpUrlInput.disabled = false; mcpBearerInput.disabled = false;
         });
 
         document.getElementById('stopBtn').addEventListener('click', () => { if (session) session.interrupt(); });
