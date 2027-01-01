@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <title>OpenAI Realtime Voice Agent — Single HTML</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-   <link rel="stylesheet" href="01_styles.css">
+    <link rel="stylesheet" href="01_styles.css">
 </head>
 
 <body>
@@ -13,10 +13,6 @@
 
         <header>
             <div class="row" style="gap:8px">
-                <label class="pill">Model</label>
-                <select id="model">
-                    <option value="gpt-realtime-2.1-mini">gpt-realtime-2.1-mini</option>
-                </select>
                 <label class="pill">Voice</label>
                 <select id="voice">
                     <option>alloy</option>
@@ -38,13 +34,6 @@
             <button type="submit" title="Send text message">Send</button>
             <button id="stopBtn" type="button" class="secondary" title="Interrupt current reply">Stop</button>
         </form>
-
-        <footer>
-            <div><strong>Azure OpenAI Realtime</strong></div>
-            <div>Model deployment: <code>gpt-realtime-2.1-mini</code></div>
-            <div>The browser requests a short-lived client secret from your backend. Keep your Azure API key on the server; never place it in this HTML file.</div>
-        </footer>
-
     </div>
 
     <script type="module">
@@ -60,7 +49,6 @@
         const stopBtn = $('#stopBtn');
         const textForm = $('#composer');
         const textInput = $('#textInput');
-        const modelSel = $('#model');
         const voiceSel = $('#voice');
 
         const TOKEN_ENDPOINT = '/api/realtime-token';
@@ -172,7 +160,6 @@
                     headers: { 'Content-Type': 'application/json' },
                     cache: 'no-store',
                     body: JSON.stringify({
-                        model: modelSel.value,
                         voice: voiceSel.value
                     })
                 });
@@ -208,7 +195,6 @@
                     setStatus('connected', 'ok');
                     disconnectBtn.disabled = false;
                     stopBtn.disabled = false;
-                    modelSel.disabled = true;
                     voiceSel.disabled = true;
                     addMsg('sys', 'Connected to Azure OpenAI. You can speak now or type a message.');
                 };
@@ -295,7 +281,6 @@
             connectBtn.disabled = false;
             disconnectBtn.disabled = true;
             stopBtn.disabled = true;
-            modelSel.disabled = false;
             voiceSel.disabled = false;
             setStatus('idle');
 
