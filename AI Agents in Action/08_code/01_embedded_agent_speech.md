@@ -186,3 +186,42 @@ Security recommendations
 
 * My recommendation: Keep the default 10 minutes for your voice assistant.
   * The token only needs to remain valid long enough to establish the session; an already-established session can continue beyond its expiration.
+
+###  Inspect the available RealtimeSession methods
+  ```
+  console.log(session);
+  
+  console.log(Object.getOwnPropertyNames(Object.getPrototypeOf(session)));
+    [
+    'constructor',
+    'transport',
+    'currentAgent',
+    'usage',
+    'context',
+    'muted',
+    'history',
+    'availableMcpTools',
+    'getInitialSessionConfig',
+    'updateAgent',
+    'connect',
+    'updateHistory',
+    'sendMessage',
+    'addImage',
+    'mute',
+    'close',
+    'sendAudio',
+    'interrupt',
+    'approve',
+    'reject'
+  ]
+  ```
+
+* What these methods do
+  
+  | Method	| Purpose
+  | - | -
+  | connect()	| Connect to Realtime
+  | close()	| Close the Realtime session
+  | interrupt()	| Interrupt current assistant response
+  | mute(true)	| Mute microphone
+  | mute(false)	| Unmute microphone
