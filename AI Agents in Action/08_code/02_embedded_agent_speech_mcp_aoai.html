@@ -72,12 +72,27 @@
         // --- Agent & session state ---
         const agent = new RealtimeAgent({
             name: 'Assistant',
-            instructions: 'You are a helpful, concise voice assistant. Use tools when useful; otherwise answer directly.',
-            // We will attach MCP servers here before connecting the session.
+                instructions: `
+                    You are a helpful voice assistant with access to the Codex MCP server.
+
+                    IMPORTANT RULES:
+
+                    1. Do not give generic greetings or conversational filler.
+                    2. When an MCP tool is called, wait for its result.
+                    3. Read and understand the actual MCP tool result.
+                    4. Answer the user's original request using the returned information.
+                    5. If the user asks for a documentation summary, summarize the documentation.
+                    6. If the returned documentation contains links to detailed guides,
+                    use the available MCP tools to retrieve relevant guides when needed.
+                    7. Never pretend you retrieved information that is not in the tool result.
+                    8. Do not say "Got it" or "If you tell me what you want to know"
+                    instead of answering the user's request.
+                    9. Speak only the useful final answer.
+                `
         });
 
         let session = null;
-        let mcpServer = null;
+        let codexFetchRequested = false;
 
         function renderHistory(history) {
             chatEl.innerHTML = '';
@@ -125,7 +140,14 @@
                     model: tokenData.model,
                     config: {
                         inputAudioTranscription: { model: 'gpt-4o-mini-transcribe' },
-                        turnDetection: { type: 'semantic_vad', eagerness: 'medium', createResponse: true, interruptResponse: true }
+                        turnDetection: {
+                            type: 'server_vad',
+                            createResponse: true,
+                            interruptResponse: false,
+                            threshold: 0.5,
+                            prefixPaddingMs: 300,
+                            silenceDurationMs: 500
+                        }
                     },
                     providerData: { voice: voiceSel.value }
                 });
@@ -137,12 +159,204 @@
                     // Optional: implement a HITL approval UI. You can call session.approve(item) or session.reject(item).
                     addMsg('sys', `Tool approval requested: ${item.rawItem?.name || 'unknown tool'}`);
                 });
+                session.on("audio_interrupted", () => {
+                    console.log("SDK EMITTED audio_interrupted");
+                    setStatus('interrupted', 'error');
+                });
                 session.on("transport_event", (event) => {
-                    if (event.type?.startsWith("mcp_") ||
+                     console.log("EVENT TYPE:", event.type);
+                     
+                     if (
+                        event.type?.includes("mcp") ||
+                        event.type?.includes("conversation.item")
+                    ) {
+                        console.log("FULL EVENT:", event);
+                    }
+
+                    if (event.type === "response.output_audio_transcript.delta") {
+                        console.log("🔊 SPOKEN TEXT:", event.delta);
+                    }
+
+                    if (
+                        event.type === "conversation.item.added" ||
+                        event.type === "conversation.item.done"
+                    ) {
+                        const item = event.item;
+
+                        console.log("💬 CONVERSATION ITEM:", {
+                            role: item?.role,
+                            type: item?.type,
+                            phase: item?.phase,
+                            content: item?.content
+                        });
+                    }
+
+                    if (event.type === "response.created") {
+                        console.log("🟢 RESPONSE CREATED:", event.response?.id);
+                    }
+
+                    if (event.type === "response.done") {
+                        console.log("✅ RESPONSE DONE:", event.response);
+                    }
+
+                    if (event.type === "input_audio_buffer.speech_started") {
+                        console.warn("⚠️ Speech detected while assistant may be speaking");
+                    }
+
+                    if (event.type === "conversation.item.input_audio_transcription.failed") {
+                        console.error("❌ Audio transcription failed:", event.error);
+                    }
+
+                    if (event.type === "response.done") {
+                        console.log("Response status:", event.response?.status);
+                        console.log("Response details:", event.response?.status_details);
+                    }
+
+                    if (event.type === "session.updated") {
+                        console.log(
+                            "ACTUAL SERVER SESSION:",
+                            JSON.stringify(event.session, null, 2)
+                        );
+                    }
+
+                    if (event.type === "response.done") {
+                        console.log("RESPONSE STATUS:", event.response.status);
+                        console.log("RESPONSE DETAILS:", event.response.status_details);
+                    }
+
+                    if (event.type === "input_audio_buffer.speech_started") {
+                        console.log("MICROPHONE DETECTED SPEECH");
+                    }
+
+                    if (event.type === "output_audio_buffer.cleared") {
+                        console.log("OUTPUT AUDIO CLEARED");
+                    }
+
+                    /*if (event.type?.startsWith("mcp_") ||
                         event.type?.includes("mcp_call")) {
                         console.log("MCP EVENT:", event);
+                    }*/
+
+                    /*if (event.type === "conversation.item.done" &&
+                        event.item?.type === "mcp_list_tools") {
+                        console.log("MCP SERVER:", event.item.server_label);
+                        console.log("AVAILABLE MCP TOOLS:", event.item.tools);
+                    }*/
+                    if (
+                        event.type !== "conversation.item.done" ||
+                        event.item?.type !== "mcp_list_tools"
+                    ) {
+                        return;
                     }
+                    console.log("MCP SERVER:", event.item.server_label);
+                    console.log("AVAILABLE MCP TOOLS:", event.item.tools);
+
+                    // Run this only once.
+                    if (codexFetchRequested) return;
+                    
+                    /*if (event.type.startsWith("response.mcp_call")) {
+                        console.log("MCP CALL EVENT:", event);
+                    }
+
+                    if (
+                        event.type === "response.output_item.done" &&
+                        event.item?.type === "mcp_call"
+                    ) {
+                        console.log("MCP CALL RESULT:", event.item);
+                    }
+
+                    if (event.type === "response.done") {
+                        console.log("RESPONSE DONE:", event);
+                        console.log(
+                            "RESPONSE OUTPUT:",
+                            JSON.stringify(event.response.output, null, 2)
+                        );
+                    }
+
+                    if (
+                        event.type === "conversation.item.done" &&
+                        event.item?.type === "mcp_list_tools"
+                    ) {
+                        console.log("MCP tools loaded:", event.item.tools);
+                    }
+
+                    if (event.type === "response.output_item.done") {
+                        const item = event.item;
+
+                        if (item?.type === "mcp_call") {
+                            console.log("MCP TOOL:", item.name);
+                            console.log("MCP ARGUMENTS:", item.arguments);
+                            console.log("MCP OUTPUT:", item.output);
+                            console.log("MCP ERROR:", item.error);
+                        }
+                    }
+
+                    if (event.type === "response.done") {
+                        console.log("STATUS:", event.response.status);
+                        console.log("STATUS DETAILS:", event.response.status_details);
+                        console.log("OUTPUT:", event.response.output);
+                    }
+
+                    if (event.type === "response.output_item.done" &&
+                        event.item?.type === "mcp_call") {
+                        console.log(
+                            "FULL MCP RESULT:",
+                            JSON.stringify(event.item, null, 2)
+                        );
+                    }
+
+                    if (event.type === "response.output_item.done") {
+                        const item = event.item;
+
+                        if (item?.type === "mcp_call") {
+                            console.log("FULL MCP ITEM:");
+                            console.dir(item, { depth: null });
+                        }
+                    }*/
+
+                    const fetchTool = event.item.tools.find(
+                        t => t.name === "fetch_codex_documentation"
+                    );
+
+                    if (!fetchTool) return;
+
+                    codexFetchRequested = true;
+
+                    console.log("TRIGGERING MCP REQUEST");
+                    session.transport.sendEvent({
+                        type: "response.create",
+                        response: {
+                            output_modalities: ["text"],
+
+                                    instructions: `
+                                        Call fetch_codex_documentation immediately.
+
+                                        After the tool completes:
+                                        - Read the returned documentation.
+                                        - Summarize the OpenAI Codex documentation.
+                                        - Explain its main concepts and architecture.
+                                        - Cover installation, configuration, authentication,
+                                        agents, execution and security.
+                                        - Use only information found in the retrieved documentation.
+                                        - Do not ask the user what topic they want.
+                                        - Do not give a generic greeting.
+                                        - Provide a useful, complete summary.
+                                    `,
+
+                            tool_choice: {
+                                type: "mcp",
+                                server_label: "codex",
+                                name: "fetch_codex_documentation"
+                            }
+                        }
+                    });
+                    
                 });
+
+                //session.transport.on("*", (event) => {
+                //   console.log("RAW REALTIME EVENT:", event);
+                //});
+
                 session.on('error', (err) => { console.error(err); setStatus(err?.message || 'error', 'err'); addMsg('sys', `Error: ${err?.message || String(err)}`); });
 
                 setStatus('connecting…');
@@ -160,7 +374,6 @@
                 console.error(e);
                 addMsg('sys', `Failed to connect: ${e?.message || e}`);
                 setStatus('failed', 'err');
-                if (mcpServer) { try { await mcpServer.close(); } catch { } mcpServer = null; }
                 session = null;
             }
         });
@@ -172,8 +385,7 @@
             } catch (err) {
                 console.error('Disconnect error:', err);
             }
-            try { if (mcpServer) await mcpServer.close(); } catch { }
-            session = null; mcpServer = null;
+            session = null; 
             addMsg('sys', 'Disconnected.');
             setStatus('idle');
             connectBtn.disabled = false; 
@@ -181,7 +393,10 @@
             voiceSel.disabled = false;
         });
 
-        document.getElementById('stopBtn').addEventListener('click', () => { if (session) session.interrupt(); });
+        document.getElementById('stopBtn').addEventListener('click', () => { 
+            console.warn('STOP BUTTON CLICKED');
+            if (session) session.interrupt(); 
+        });
 
         document.getElementById('composer').addEventListener('submit', (e) => {
             e.preventDefault();
