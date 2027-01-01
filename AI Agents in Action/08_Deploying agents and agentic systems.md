@@ -57,8 +57,8 @@
   <img width="700" height="450" alt="image" src="https://github.com/user-attachments/assets/add85757-c2ab-4ebc-94e0-4d6d5399be49" />
 
 * OpenAI Agents SDK (RealtimeAgent and RealtimeSession) 01_embedded_agent_speech_openai.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_openai.html)
-* AOAI Agents SDK (RealtimeAgent and RealtimeSession) 01_embedded_agent_speech_aoai.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_aoai.html)
-* Native WebRTC 01_embedded_agent_speech_aoai_webnative.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_aoai_webnative.html)
+  * AOAI Agents SDK (RealtimeAgent and RealtimeSession) 01_embedded_agent_speech_aoai.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_aoai.html)
+  * Native WebRTC 01_embedded_agent_speech_aoai_webnative.html - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/01_embedded_agent_speech_aoai_webnative.html)
 
 * Another version of the application (01_embedded_agent_speech_mcp.html) is provided in the chapter source folder.
   * It demonstrates providing the agent with an MCP server.
@@ -67,34 +67,34 @@
 
 ### Hosting agents through an API
 * hosting an agent in a web service and providing access to it through an API.
- * Listing 8.2 shows snippets of the code that handle a POST request from the client.
- * This pattern could be extended to wrap any agent or tool in a POST endpoint and return a simple, clean payload.
- * The underlying agent is the image generation agent we built in chapter 7 that demonstrates the agent-critic pattern (07_image_generation_agent.py).
- * All that code remains the same, and the listing shows only the API code. The agent code that uses the image generation tool is not shown.
+  * Listing 8.2 shows snippets of the code that handle a POST request from the client.
+  * This pattern could be extended to wrap any agent or tool in a POST endpoint and return a simple, clean payload.
+  * The underlying agent is the image generation agent we built in chapter 7 that demonstrates the agent-critic pattern (07_image_generation_agent.py).
+  * All that code remains the same, and the listing shows only the API code. The agent code that uses the image generation tool is not shown.
 
  <img width="400" height="300" alt="image" src="https://github.com/user-attachments/assets/0e47fc14-157d-4395-b4b9-171c74d6a52f" />
 
 * POST method because the request runs long, and the text description could be longer than a GET request would support.
- * The generate endpoint returns an image as an array of bytes, which makes it easy to handle.
- * We could likewise return the image as a base64 string, but the client would have to decode it.
+  * The generate endpoint returns an image as an array of bytes, which makes it easy to handle.
+  * We could likewise return the image as a base64 string, but the client would have to decode it.
 
 * To run this code ``` uvicorn chapter08.02_app:app --host 0.0.0.0 --port 8000 --reload ```
-* call it using the cURL commands like this
- ```
- curl.exe -s -X POST "http://localhost:8000/generate" `
-  -H "Content-Type: application/json" `
-  --data '{"input":"an agent generating an image"}' `
-  --output "out.png"
-
-or the PowerShell commands like this:
- Invoke-WebRequest -Uri "http://localhost:8000/generate" `
-  -Method Post `
-  -Headers @{ "Content-Type" = "application/json"; "Accept" = "image/png" } `
-  -Body '{"input":"an agent generating an image"}' `
-  -OutFile "out.png"
- ```
+  * call it using the cURL commands like this
+   ```
+   curl.exe -s -X POST "http://localhost:8000/generate" `
+    -H "Content-Type: application/json" `
+    --data '{"input":"an agent generating an image"}' `
+    --output "out.png"
+  
+  or the PowerShell commands like this:
+   Invoke-WebRequest -Uri "http://localhost:8000/generate" `
+    -Method Post `
+    -Headers @{ "Content-Type" = "application/json"; "Accept" = "image/png" } `
+    -Body '{"input":"an agent generating an image"}' `
+    -OutFile "out.png"
+   ```
 
 * Be patient, as image generation can take some time, see out.png in the root folder.
- * We now have an agent web service that produces images.
+  * We now have an agent web service that produces images.
 
 * 03_app.py - [Code](https://github.com/mkader/AI-Agents/blob/main/AI%20Agents%20in%20Action/08_code/03_app.py)
