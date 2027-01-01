@@ -19,11 +19,6 @@ const allowedVoices = new Set(["alloy", "verse", "coral"]);
 
 app.post("/api/realtime-token", async (req, res) => {
     try {
-        const requestedModel = req.body?.model;
-        if (requestedModel && requestedModel !== deployment) {
-            return res.status(400).json({ error: "The requested model does not match the configured Azure deployment." });
-        }
-
         const voice = allowedVoices.has(req.body?.voice) ? req.body.voice : "alloy";
         const realtimeBase = `${endpoint}/openai/v1/realtime`;
 
@@ -70,6 +65,121 @@ app.post("/api/realtime-token", async (req, res) => {
 
         res.set("Cache-Control", "no-store").json({
             token: data.value,
+            callsUrl: `${realtimeBase}/calls`
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Unable to create Azure Realtime session." });
+    }
+});
+
+app.post("/api/realtime-token-only", async (req, res) => {
+    try {
+        const requestedModel = req.body?.model;
+        if (requestedModel && requestedModel !== deployment) {
+            return res.status(400).json({ error: "The requested model does not match the configured Azure deployment." });
+        }
+
+        const voice = allowedVoices.has(req.body?.voice) ? req.body.voice : "alloy";
+        const realtimeBase = `${endpoint}/openai/v1/realtime`;
+
+        const response = await fetch(`${realtimeBase}/client_secrets`, {
+            method: "POST",
+            headers: {
+                "api-key": apiKey,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                session: {
+                    type: "realtime",
+                    model: deployment,
+                }
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            console.error("Azure client secret error:", data);
+            return res.status(response.status).json({
+                error: data.error?.message || "Azure could not create a Realtime client secret."
+            });
+        }
+
+        if (!data.value) {
+            return res.status(502).json({ error: "Azure response did not include a client secret." });
+        }
+
+        res.set("Cache-Control", "no-store").json({
+            token: data.value,
+            model: deployment,
+            callsUrl: `${realtimeBase}/calls`
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Unable to create Azure Realtime session." });
+    }
+});
+
+app.post("/api/realtime-token-only-mcp", async (req, res) => {
+    try {
+        const requestedModel = req.body?.model;
+        if (requestedModel && requestedModel !== deployment) {
+            return res.status(400).json({ error: "The requested model does not match the configured Azure deployment." });
+        }
+
+        const voice = allowedVoices.has(req.body?.voice) ? req.body.voice : "alloy";
+        const realtimeBase = `${endpoint}/openai/v1/realtime`;
+
+        const response = await fetch(`${realtimeBase}/client_secrets`, {
+            method: "POST",
+            headers: {
+                "api-key": apiKey,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                session: {
+                    type: "realtime",
+                    model: deployment,
+                    instructions: `
+                        You are a helpful coding assistant.
+
+                        You have access to the OpenAI Codex GitHub repository
+                        through the Codex MCP server.
+
+                        When the user asks about Codex, its source code,
+                        documentation, or architecture, use the MCP tools
+                        to retrieve information before answering.
+
+                        Base your answers on actual MCP tool results.
+                    `,
+
+                    tools: [
+                        {
+                            type: "mcp",
+                            server_label: "codex",
+                            server_url: "https://gitmcp.io/openai/codex",
+                            require_approval: "never"
+                        }
+                    ]
+                }
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            console.error("Azure client secret error:", data);
+            return res.status(response.status).json({
+                error: data.error?.message || "Azure could not create a Realtime client secret."
+            });
+        }
+
+        if (!data.value) {
+            return res.status(502).json({ error: "Azure response did not include a client secret." });
+        }
+
+        res.set("Cache-Control", "no-store").json({
+            token: data.value,
+            model: deployment,
             callsUrl: `${realtimeBase}/calls`
         });
     } catch (error) {
